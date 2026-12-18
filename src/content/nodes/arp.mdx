@@ -1,0 +1,46 @@
+---
+id: arp
+title: ARP
+layer: link
+order: 2
+weeks: [W10, W11]
+exam: [UAS]
+summary: Udah tahu IP tujuan (mis. gateway), tapi frame Ethernet butuh MAC. ARP yang nyari MAC dari IP itu.
+journey: 2
+prev: dhcp
+next: dns
+related: [dhcp]
+refs: ["Slide W10 (Link Layer)", "Slide W11 (A Day in the Life)", "Kurose & Ross 9e, Bab 6"]
+---
+
+## Why
+
+Setelah DHCP, laptop tahu IP gateway. Tapi kartu jaringan ga ngirim "paket ke IP", dia ngirim **frame ke MAC address**. IP itu alamat logis (bisa berubah tergantung subnet), MAC itu alamat fisik kartu jaringan. ARP (*Address Resolution Protocol*) menjembatani dua alamat ini **di dalam satu subnet**.
+
+## How
+
+Tiap host dan router punya **ARP table**: daftar pasangan `IP → MAC → TTL` (biasanya sekitar 20 menit, habis itu dihapus).
+
+Kalau MAC tujuan belum ada di tabel:
+
+1. Host kirim **ARP query** ke MAC broadcast `FF:FF:FF:FF:FF:FF`: "Siapa yang punya IP 10.0.0.1? Kabari MAC-mu."
+2. Switch **flood** frame ini ke semua port di subnet (VLAN) yang sama.
+3. Cuma pemilik IP itu yang balas dengan **ARP reply secara unicast** ke penanya.
+4. Penanya nyimpen hasilnya di ARP table. ARP itu *plug-and-play*, ga perlu admin.
+
+Tujuan di luar subnet? Host **ga** nge-ARP IP tujuan akhir. Dia nge-ARP **IP gateway**, lalu kirim frame ke MAC gateway dengan IP tujuan tetap IP akhir. Di tiap hop, router bikin frame baru dengan MAC baru.
+
+## Rumus
+
+Ga ada rumus hitungan, tapi ada pola yang wajib hafal buat soal hop-by-hop:
+
+$$
+\text{tiap hop: } \text{MAC}_{src}, \text{MAC}_{dst} \text{ berganti} \qquad \text{IP}_{src}, \text{IP}_{dst} \text{ tetap (kecuali lewat NAT)}
+$$
+
+## Jebakan Ujian
+
+- ARP query itu **broadcast**, ARP reply itu **unicast**.
+- ARP cuma berlaku **dalam satu subnet**. Buat host di subnet lain, yang di-ARP itu gateway.
+- MAC berubah tiap hop, IP enggak (kecuali ada NAT yang ngganti IP sumber/tujuan).
+- Router punya ARP table **per interface**, karena tiap interface ada di subnet beda.

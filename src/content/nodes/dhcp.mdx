@@ -1,0 +1,58 @@
+---
+id: dhcp
+title: DHCP
+layer: network-data
+order: 3
+weeks: [W07]
+exam: [UTS, UAS]
+summary: Laptop baru nyambung belum punya IP. DHCP yang ngasih IP, subnet mask, gateway, dan DNS server.
+journey: 1
+next: arp
+related: [arp, dns]
+refs: ["Slide W07 (IP Addressing, DHCP & NAT)", "Slide W11 (A Day in the Life)", "Kurose & Ross 9e, Bab 4"]
+---
+
+## Why
+
+Begitu laptop colok ke Wi-Fi kampus, dia belum punya identitas di network layer. Tanpa IP, laptop ga bisa kirim paket ke siapa pun. Ngisi IP manual ke ribuan perangkat jelas ga realistis, jadi DHCP (*Dynamic Host Configuration Protocol*) bikin proses ini otomatis dan *plug-and-play*.
+
+DHCP ngasih empat hal yang dipakai di tahap-tahap berikutnya:
+
+1. **IP address** laptop
+2. **Subnet mask** (biar laptop tahu tujuan mana yang satu subnet)
+3. **Default gateway** (router pertama, IP-nya dipakai di tahap ARP)
+4. **DNS server** (dipakai di tahap DNS)
+
+## How
+
+DHCP jalan di atas **UDP**: client port **68**, server port **67**. Alurnya empat langkah, gampang diingat sebagai **DORA**:
+
+| Langkah | Dari → Ke | Isi |
+|---|---|---|
+| **D**iscover | client `0.0.0.0` → `255.255.255.255` | "Ada DHCP server di sini?" |
+| **O**ffer | server → broadcast | "Pakai IP ini, berlaku sekian jam" |
+| **R**equest | client → broadcast | "Aku ambil tawaran dari server itu" |
+| **A**CK | server → broadcast | "Oke, resmi punya kamu" |
+
+Kenapa Request juga broadcast? Karena bisa ada lebih dari satu DHCP server yang ngasih Offer. Dengan broadcast, server yang tawarannya ga dipilih jadi tahu dan bisa narik lagi IP-nya.
+
+Di sisi link layer, frame Discover dikirim ke MAC tujuan `FF:FF:FF:FF:FF:FF`, jadi switch akan **flood** frame ini ke semua port. Di jaringan rumahan, DHCP server biasanya jalan di router itu sendiri.
+
+IP yang dikasih punya **lease time**. Kalau mau dipakai terus, client harus memperpanjang sebelum habis.
+
+## Rumus
+
+Jumlah host yang bisa dikasih IP dalam satu subnet berprefix $/p$:
+
+$$
+\text{host} = 2^{32-p} - 2
+$$
+
+Dikurangi 2 karena alamat network (semua bit host 0) dan alamat broadcast (semua bit host 1) ga boleh dipakai host.
+
+## Jebakan Ujian
+
+- DHCP pakai **UDP**, bukan TCP. Client belum punya IP, jadi ga mungkin bikin koneksi TCP.
+- Alamat sumber Discover itu **`0.0.0.0`**, tujuannya **`255.255.255.255`**.
+- DHCP ga cuma ngasih IP. Gateway dan DNS server juga dari DHCP, dan soal sering nanya ini.
+- Yang broadcast bukan cuma Discover. Request juga broadcast.

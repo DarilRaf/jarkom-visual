@@ -1,0 +1,60 @@
+# jarkom.visual
+
+Peta interaktif materi Jaringan Komputer (CSCM603154, Fasilkom UI) ala roadmap.sh: satu peta 5 layer Internet + alur *A Day in the Life of a Web Request*, tiap node bisa diklik buat buka **why, how, rumus, jebakan ujian**, dan hubungannya dengan tahap sebelum/sesudah.
+
+## Jalanin lokal
+
+```powershell
+npm install
+npm run dev
+```
+
+`npm test` buat ngecek konsistensi konten, `npm run build` buat build statis ke `dist/`.
+
+## Nambah konsep baru
+
+Bikin satu file di `src/content/nodes/<id>.mdx`. Contoh frontmatter:
+
+```yaml
+---
+id: tcp-handshake          # sama dengan nama file
+title: TCP 3-Way Handshake
+layer: transport           # app | transport | network-data | network-control | link | physical | security
+order: 2                   # urutan kiri ke kanan di lane layer-nya
+weeks: [W04]
+exam: [UTS]
+summary: Satu kalimat buat kartu node.
+journey: 4                 # opsional, urutan di alur Day in the Life
+prev: dns                  # opsional
+next: tls                  # opsional
+related: [udp]
+refs: ["Slide W04", "Kurose & Ross 9e, Bab 3"]
+---
+```
+
+Isi body pakai empat heading tetap: `## Why`, `## How`, `## Rumus`, `## Jebakan Ujian`. Rumus pakai `$...$` / `$$...$$` (KaTeX), tabel pakai sintaks Markdown biasa.
+
+`npm test` bakal gagal kalau `id` beda dari nama file, layer salah, atau `prev`/`next`/`related` nunjuk ke node yang ga ada.
+
+## Struktur
+
+```
+src/content/schema.ts     skema node + daftar layer + validator
+src/content/nodes.ts      loader semua *.mdx
+src/content/nodes/        konten, satu file per konsep
+src/components/LayerMap   peta React Flow (lane per layer + garis alur journey)
+src/components/SidePanel  panel detail node
+```
+
+## Catatan konten
+
+Penjelasan ditulis ulang dengan bahasa sendiri. Gambar slide dan soal ujian arsip **tidak** disalin; cukup rujukan minggu slide dan bab Kurose & Ross, *Computer Networking: A Top-Down Approach* 9e.
+
+## Roadmap
+
+- [x] M0: scaffold, skema node, 3 node contoh (DHCP, ARP, DNS), side panel, deploy GitHub Pages
+- [ ] M1: Peta Journey + sekitar 10 node tulang punggung
+- [ ] M2: Peta Layer lengkap semua bab
+- [ ] M3: Simulator Dijkstra vs DV, hop-by-hop IP/MAC/NAT
+- [ ] M4: Simulator multi-switch + ARP, CRC, BGP policy
+- [ ] M5: RSA/notasi kripto, TCP Reno, VLSM, halaman Exam

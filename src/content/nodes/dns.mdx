@@ -1,0 +1,54 @@
+---
+id: dns
+title: DNS
+layer: app
+order: 2
+weeks: [W02]
+exam: [UTS]
+summary: Manusia ngetik www.google.com, jaringan butuh IP. DNS menerjemahkan nama jadi IP lewat hierarki server.
+journey: 3
+prev: arp
+related: [dhcp]
+refs: ["Slide W02 (Application Layer, HTTP & DNS)", "Slide W11 (A Day in the Life)", "Kurose & Ross 9e, Bab 2"]
+---
+
+## Why
+
+Sebelum browser bisa buka koneksi TCP ke `www.google.com`, dia harus tahu IP-nya. Nyimpen semua nama di satu server pusat ga mungkin (titik gagal tunggal, trafik terlalu besar, jauh dari sebagian besar user, susah di-*maintain*). Makanya DNS dibikin **terdistribusi dan hierarkis**.
+
+Di alur Day in the Life, query DNS ini dikirim ke DNS server yang alamatnya didapat dari **DHCP**, dan frame pertamanya dikirim ke MAC gateway hasil **ARP**.
+
+## How
+
+Hierarki server DNS:
+
+1. **Root server** tahu alamat TLD server.
+2. **TLD server** (`.com`, `.id`, `.org`) tahu authoritative server domain itu.
+3. **Authoritative server** tahu IP sebenarnya dari nama itu.
+4. **Local DNS server** (punya ISP/kampus) itu perantara yang ditanya host. Dia ga termasuk hierarki, tapi nyimpen **cache**.
+
+Dua gaya query:
+
+- **Iterative**: server yang ditanya cuma bilang "aku ga tahu, coba tanya server X". Local DNS yang keliling sendiri.
+- **Recursive**: server yang ditanya yang nanyain ke server berikutnya atas nama penanya. Beban numpuk di server atas.
+
+DNS jalan di atas **UDP port 53**. Hasil disimpan di cache selama **TTL** record-nya.
+
+Tipe *resource record* yang sering keluar: `A` (nama → IPv4), `AAAA` (nama → IPv6), `NS` (domain → nama authoritative server), `CNAME` (alias → nama asli), `MX` (domain → mail server).
+
+## Rumus
+
+Jumlah pesan untuk satu query **iterative** tanpa cache:
+
+$$
+\underbrace{2}_{\text{host}\leftrightarrow\text{local}} + \underbrace{2}_{\text{root}} + \underbrace{2}_{\text{TLD}} + \underbrace{2}_{\text{authoritative}} = 8 \text{ pesan}
+$$
+
+Kalau alamat TLD udah ada di cache local DNS, pasangan root dilewati jadi 6 pesan.
+
+## Jebakan Ujian
+
+- DNS pakai **UDP** (port 53), bukan TCP, buat query biasa.
+- **Local DNS server bukan bagian hierarki** root/TLD/authoritative.
+- Bedain iterative vs recursive dari **siapa yang nanya ke server berikutnya**.
+- `CNAME` itu alias ke nama lain, bukan ke IP. `NS` ngasih nama server, bukan IP.

@@ -1,0 +1,22 @@
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { Header } from './components/Header'
+import { Landing } from './pages/Landing'
+import { MapPage } from './pages/MapPage'
+
+export default function App() {
+  return (
+    <HashRouter>
+      <div className="flex h-dvh flex-col bg-slate-950 text-slate-100">
+        <Header />
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/layers" element={<MapPage />} />
+            <Route path="/layers/:nodeId" element={<MapPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
+      </div>
+    </HashRouter>
+  )
+}
