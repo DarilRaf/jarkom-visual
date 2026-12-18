@@ -8,9 +8,10 @@ import { LaneBand, type LaneNode } from './LaneBand'
 
 const LANE_H = 130
 const LANE_GAP = 12
-const LANE_W = 1500
+const maxOrder = Math.max(3, ...nodes.map((n) => n.meta.order))
 const COL_W = 240
 const FIRST_COL_X = 220
+const LANE_W = FIRST_COL_X + maxOrder * COL_W + 20
 
 const nodeTypes = { concept: ConceptCard, lane: LaneBand }
 const laneIndex = new Map<string, number>(LAYERS.map((l, i) => [l.id, i]))
