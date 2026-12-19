@@ -1,6 +1,7 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Header } from './components/Header'
 import { JourneyPage } from './pages/JourneyPage'
+import { LabIndex, LabSim } from './pages/LabPage'
 import { Landing } from './pages/Landing'
 import { MapPage } from './pages/MapPage'
 
@@ -16,6 +17,8 @@ export default function App() {
             <Route path="/layers/:nodeId" element={<MapPage />} />
             <Route path="/journey" element={<JourneyPage />} />
             <Route path="/journey/:nodeId" element={<JourneyPage />} />
+            <Route path="/lab" element={<LabIndex />} />
+            <Route path="/lab/:simId" element={<LabSim />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>

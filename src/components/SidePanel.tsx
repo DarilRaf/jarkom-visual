@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { nodeById } from '../content/nodes'
+import { simById } from '../sims/registry'
 import { LAYERS } from '../content/schema'
 import { mdxComponents } from './mdxComponents'
 
@@ -157,11 +158,19 @@ export function SidePanel({ nodeId, basePath = '/layers', mode = 'overlay' }: Pr
             </div>
           </>
         )}
-        {meta.sim && (
-          <p className="mt-5 rounded-md border border-dashed border-slate-700 px-3 py-2 text-sm text-slate-400">
-            Simulator interaktif buat konsep ini menyusul di Lab.
-          </p>
-        )}
+        {meta.sim &&
+          (simById.get(meta.sim)?.Component ? (
+            <Link
+              to={`/lab/${meta.sim}`}
+              className="mt-5 block rounded-md border border-amber-300/60 bg-amber-300/10 px-3 py-2 text-sm font-semibold text-amber-200 hover:border-amber-300"
+            >
+              ▶ Coba di Lab: {simById.get(meta.sim)!.title}
+            </Link>
+          ) : (
+            <p className="mt-5 rounded-md border border-dashed border-slate-700 px-3 py-2 text-sm text-slate-400">
+              Simulator interaktif buat konsep ini menyusul di Lab.
+            </p>
+          ))}
         {meta.refs && meta.refs.length > 0 && (
           <>
             <h3 className="mt-5 mb-2 text-sm font-semibold text-slate-400">Rujukan</h3>

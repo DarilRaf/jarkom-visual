@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { nodeEntries, nodes } from './nodes'
 import { validateNodes } from './schema'
+import { simById } from '../sims/registry'
 
 describe('konten node', () => {
+  it('sim di tiap node terdaftar di Lab', () => {
+    const bad = nodes.filter((n) => n.meta.sim && !simById.has(n.meta.sim)).map((n) => `${n.meta.id}: ${n.meta.sim}`)
+    expect(bad).toEqual([])
+  })
+
   it('ada minimal satu node', () => {
     expect(nodes.length).toBeGreaterThan(0)
   })

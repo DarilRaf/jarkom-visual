@@ -15,10 +15,10 @@ const doors = [
     ready: true,
   },
   {
-    to: '/layers',
+    to: '/lab',
     title: 'Lab Simulator',
-    body: 'Dijkstra vs DV, BGP policy, switch self-learning + ARP, hop-by-hop IP/MAC/NAT, CRC, RSA.',
-    ready: false,
+    body: 'Dijkstra vs Distance Vector dan hop-by-hop IP/MAC/NAT udah bisa dicoba. Menyusul: multi-switch + ARP, CRC, BGP policy, RSA.',
+    ready: true,
   },
 ]
 

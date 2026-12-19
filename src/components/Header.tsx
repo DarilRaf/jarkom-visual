@@ -16,9 +16,9 @@ export function Header() {
         <NavLink to="/journey" className={linkCls}>
           Journey
         </NavLink>
-        <span className="cursor-not-allowed rounded-md px-3 py-1.5 text-sm text-slate-600" title="Menyusul di M3">
+        <NavLink to="/lab" className={linkCls}>
           Lab
-        </span>
+        </NavLink>
       </nav>
       <nav className="ml-auto">
         <a
