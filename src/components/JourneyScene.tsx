@@ -50,7 +50,7 @@ export function JourneyScene({ stepId, scene }: { stepId: string; scene: Scene }
 
   return (
     <div className="-mx-1 overflow-x-auto px-1">
-    <svg ref={svg} viewBox="0 0 1000 340" className="h-auto w-full min-w-[640px]" role="img" aria-label={scene.caption}>
+    <svg ref={svg} viewBox="0 0 1000 340" className="h-auto w-full min-w-[640px] sm:min-w-0" role="img" aria-label={scene.caption}>
       {ZONES.map((z) => (
         <g key={z.label}>
           <rect x={z.x} y={z.y} width={z.w} height={z.h} rx={14} fill="#0b1222" stroke="#1e293b" strokeDasharray="6 5" />
