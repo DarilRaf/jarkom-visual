@@ -1,0 +1,55 @@
+---
+id: firewall-ids
+title: Firewall & IDS
+layer: security
+order: 11
+weeks: [W12]
+exam: [UAS]
+summary: Firewall menyaring paket di perbatasan jaringan berdasarkan aturan. IDS memeriksa isi paket lebih dalam buat mendeteksi serangan.
+prev: ipsec
+related: [network-attacks, sdn, tcp-handshake, nat, ipsec]
+refs: ["Slide W12 (Security, bagian Operational security: firewalls)", "Kurose & Ross 9e, Bab 8.9"]
+---
+
+## Why
+
+Semua kripto di atas melindungi isi komunikasi, tapi ga menahan paket jahat masuk. Organisasi butuh **gerbang** antara jaringan internal (dipercaya) dan internet (ga dipercaya) yang cuma meloloskan paket yang memang diizinkan. Tujuannya: cegah DoS (mis. SYN flood), cegah akses atau perubahan data internal secara ilegal, dan batasi akses hanya ke pihak yang berhak.
+
+## How
+
+**1. Stateless packet filter.** Cek tiap paket sendiri-sendiri berdasarkan IP sumber/tujuan, port TCP/UDP sumber/tujuan, tipe ICMP, dan bit SYN/ACK. Aturannya ditulis sebagai **ACL**: tabel (aksi, kondisi) yang dicek **dari atas ke bawah**, aturan pertama yang cocok dipakai, baris terakhir biasanya `deny all`. Mirip tabel *match + action* OpenFlow.
+
+Contoh kebijakan buatan sendiri untuk jaringan `10.5.0.0/16`:
+
+| Kebijakan | Aturan |
+|---|---|
+| Orang luar ga boleh buka koneksi ke dalam, orang dalam boleh keluar | drop TCP masuk dengan **ACK = 0** (yaitu SYN pembuka) |
+| Cuma web server `10.5.1.10` yang bisa diakses dari luar | drop SYN masuk kecuali ke `10.5.1.10:80` |
+| Jaringan ga bisa di-*traceroute* dari luar | drop ICMP *TTL expired* yang keluar |
+| Cegah jadi korban *smurf* | drop ICMP ke alamat broadcast `10.5.255.255` |
+
+**2. Stateful packet filter.** Melacak status tiap koneksi TCP (SYN = buka, FIN = tutup, plus timeout). Paket "ACK dari port 80" baru diloloskan kalau memang ada koneksi yang dibuka dari dalam. Stateless bakal meloloskan paket ngawur seperti itu.
+
+**3. Application gateway.** Menyaring berdasarkan **data aplikasi**, bukan cuma header. Contoh: semua sesi telnet keluar wajib lewat gateway; gateway cek user boleh atau ngga, lalu menyambungkan dua koneksi; router memblokir telnet yang ga berasal dari gateway.
+
+**IDS** (*Intrusion Detection System*): melakukan *deep packet inspection* (lihat isi payload), mencocokkan dengan *signature* serangan yang dikenal, dan melihat korelasi antar paket (mis. *port scan*). IDS memberi **peringatan**, firewall **memblokir**.
+
+**Keterbatasan:** ga bisa membedakan IP sumber yang di-*spoof*, tiap aplikasi butuh gateway sendiri, klien harus dikonfigurasi alamat gateway/proxy, filter UDP cenderung semua atau tidak sama sekali, dan ada *tradeoff* antara keterbukaan dan keamanan.
+
+## Rumus
+
+Logika ACL itu *first match*:
+
+$$
+\text{aksi}(p) = \text{aksi}_i \quad \text{dengan } i = \min\{\, j : \text{kondisi}_j(p) = \text{benar} \,\}
+$$
+
+Jadi urutan aturan menentukan hasil. Aturan spesifik ditaruh di atas aturan umum.
+
+## Jebakan Ujian
+
+- **Firewall mencegah**, **IDS mendeteksi**. Jangan ketuker.
+- "Blokir TCP masuk dengan ACK = 0" artinya orang luar ga bisa **memulai** koneksi, tapi koneksi yang dimulai dari dalam tetap jalan.
+- Stateless ga punya memori koneksi, jadi ACK palsu bisa lolos. Itu alasan ada **stateful**.
+- Urutan baris ACL penting, satu `deny all` di atas bikin semua aturan di bawahnya ga berguna.
+- Firewall ga menjamin aman dari dalam (serangan dari host internal tetap bisa terjadi).

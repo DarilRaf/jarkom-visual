@@ -1,0 +1,59 @@
+---
+id: symmetric-crypto
+title: Kriptografi Kunci Simetris
+layer: security
+order: 1
+weeks: [W12]
+exam: [UAS]
+summary: Alice dan Bob pakai satu kunci rahasia yang sama buat enkripsi dan dekripsi. Cepat, tapi kuncinya harus disepakati dulu.
+prev: datacenter
+next: rsa
+related: [rsa, tls, ipsec, secure-email]
+refs: ["Slide W12 (Security, bagian Principles of cryptography)", "Kurose & Ross 9e, Bab 8.2"]
+---
+
+## Why
+
+Jaringan itu ramai. Di antara **Alice** dan **Bob** (dua pihak yang sah) selalu bisa ada **Trudy** yang menyadap, menyisipkan, atau mengubah pesan. Supaya isi pesan cuma kebaca sama yang berhak (*confidentiality*), pesan dienkripsi.
+
+Cara paling tua dan paling cepat: dua pihak pegang **satu kunci yang sama**. Ini yang dipakai buat enkripsi data utama di TLS, IPsec, dan Wi-Fi.
+
+## How
+
+Notasi: $m$ = *plaintext*, $K_S$ = kunci simetris bersama, $K_S(m)$ = *ciphertext*. Dekripsi pakai kunci yang sama: $K_S(K_S(m)) = m$.
+
+**Cipher substitusi.**
+- *Monoalphabetic*: tiap huruf dipetakan ke huruf lain secara tetap (mis. a→q, b→w, ...). Kuncinya = tabel pemetaan 26 huruf.
+- *Polyalphabetic*: punya beberapa cipher substitusi $M_1 \dots M_n$ yang dipakai gantian dengan pola berulang. Huruf yang sama bisa jadi beda-beda, jadi lebih susah ditebak dari frekuensi huruf.
+
+**Cara Trudy menyerang**, dari yang paling sedikit informasinya:
+1. *Ciphertext-only*: cuma punya ciphertext, coba *brute force* semua kunci atau analisis statistik.
+2. *Known-plaintext*: tahu sebagian pasangan plaintext-ciphertext (mis. tahu kata "halo" jadi apa).
+3. *Chosen-plaintext*: bisa milih plaintext dan lihat ciphertext-nya.
+
+**Block cipher modern.**
+
+| | DES | AES |
+|---|---|---|
+| Panjang kunci | 56 bit | 128 / 192 / 256 bit |
+| Ukuran blok | 64 bit | 128 bit |
+| Kondisi sekarang | bisa di-*brute force* kurang dari sehari, perbaikannya 3DES | standar NIST pengganti DES (2001) |
+
+DES dipakai dengan *cipher block chaining* (CBC): blok sebelumnya ikut dicampur ke blok berikutnya, jadi dua blok plaintext yang sama ga ngasilin ciphertext yang sama.
+
+## Rumus
+
+Jumlah kemungkinan kunci yang harus dicoba *brute force* untuk kunci $k$ bit:
+
+$$
+\text{ruang kunci} = 2^k \qquad (\text{DES: } 2^{56},\; \text{AES-128: } 2^{128})
+$$
+
+Tiap tambah 1 bit kunci, waktu *brute force* jadi dua kali lipat.
+
+## Jebakan Ujian
+
+- Masalah utama simetris itu **distribusi kunci**: gimana sepakat $K_S$ kalau belum pernah ketemu? Jawabannya kunci publik (RSA atau Diffie-Hellman), lihat node RSA.
+- Enkripsi cuma ngasih **confidentiality**. Ga otomatis ngasih integritas atau autentikasi.
+- Simetris jauh **lebih cepat** dari RSA (DES minimal ~100 kali), makanya data besar selalu pakai simetris, RSA cuma buat tukar kunci sesi.
+- Kunci DES **56 bit** (blok 64 bit), jangan ketuker. AES blok **128 bit**.

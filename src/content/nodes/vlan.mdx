@@ -1,0 +1,65 @@
+---
+id: vlan
+title: VLAN & 802.1Q
+layer: link
+order: 4
+weeks: [W10]
+exam: [UAS]
+summary: Satu switch fisik dipecah jadi beberapa LAN virtual. Broadcast ga nyebrang antar VLAN, dan antar VLAN harus lewat router.
+prev: arp
+next: mpls
+related: [switch, ethernet, ip-addressing, arp]
+refs: ["Slide W10 (Link Layer)", "Kurose & Ross 9e, Bab 6.4.4"]
+---
+
+## Why
+
+Bayangin satu gedung kampus, prodi Arsitektur dan Kedokteran colok ke switch yang sama. Tanpa VLAN:
+
+- Semua broadcast (ARP, DHCP) nyebar ke semua host, boros dan bocorin info.
+- Ga ada isolasi, host satu prodi bisa ngintip trafik layer 2 prodi lain.
+- Kalau ada orang pindah ruangan tapi tetap prodi lamanya, harus colok ulang kabel ke switch lain.
+
+**VLAN** (*virtual LAN*) bikin satu switch berperilaku kayak beberapa switch terpisah, cukup lewat konfigurasi.
+
+## How
+
+**Port-based VLAN.** Admin ngelompokin port: mis. port 1–6 VLAN 10 (Arsitektur), port 7–12 VLAN 20 (Kedokteran). Efeknya:
+
+- **Isolasi trafik:** frame (termasuk broadcast) dari port VLAN 10 cuma bisa nyampe port VLAN 10.
+- **Keanggotaan dinamis:** port bisa dipindah ke VLAN lain lewat konfigurasi, tanpa nyabut kabel.
+- **Antar VLAN harus di-routing**, persis kayak dua switch fisik terpisah. Tiap VLAN biasanya punya subnet IP sendiri. Satu link router yang dibagi jadi beberapa subinterface (satu per VLAN) disebut *router-on-a-stick*.
+
+VLAN juga bisa didefinisikan berdasarkan MAC host, bukan port.
+
+**VLAN lintas switch.** Kalau VLAN yang sama ada di dua switch, kedua switch disambung lewat **trunk port** yang bawa frame dari semua VLAN. Supaya switch penerima tahu frame itu milik VLAN mana, frame di trunk dikasih **tag 802.1Q**. Port biasa ke host disebut **access port**, frame-nya tanpa tag.
+
+Format tag 802.1Q, 4 byte disisipin **setelah MAC sumber**, sebelum field *type*:
+
+| bagian | ukuran | isi |
+|---|---|---|
+| TPID | 2 byte | `0x8100`, penanda frame ini bertag |
+| prioritas | 3 bit | mirip TOS di IP |
+| DEI/CFI | 1 bit | flag |
+| VLAN ID | 12 bit | nomor VLAN |
+
+Karena isi frame berubah, **CRC dihitung ulang** pas tag dipasang atau dicopot.
+
+## Rumus
+
+$$
+\text{jumlah VLAN ID} = 2^{12} = 4096 \quad (\text{0 dan 4095 dicadangkan} \Rightarrow 4094 \text{ bisa dipakai})
+$$
+
+$$
+\text{frame bertag} = \text{frame biasa} + 4 \text{ byte}
+$$
+
+## Jebakan Ujian
+
+- Dua host beda VLAN di switch yang **sama** tetap **ga bisa** ngobrol tanpa router (atau switch layer 3).
+- Tag 802.1Q dipasang di **trunk**, bukan di access port. Host biasanya ga tahu dirinya ada di VLAN apa.
+- Panjang VLAN ID **12 bit**, total tag **4 byte**.
+- CRC frame **dihitung ulang**, bukan dibiarin.
+- Broadcast ARP host VLAN 10 ga nyampe ke VLAN 20. Jadi buat kirim ke VLAN lain, host ARP ke **gateway**-nya (subinterface router), bukan ke host tujuan.
+- VLAN itu konsep layer 2. Pemisahan subnet IP-nya (layer 3) tetap harus diatur sendiri.

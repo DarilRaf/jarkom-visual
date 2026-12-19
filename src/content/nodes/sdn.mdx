@@ -1,0 +1,67 @@
+---
+id: sdn
+title: SDN & OpenFlow
+layer: network-control
+order: 8
+weeks: [W06, W08]
+exam: [UAS]
+summary: Control plane dipindah ke controller terpusat. Switch cuma jalanin aturan match + action yang dikirim lewat OpenFlow.
+prev: bgp
+next: icmp
+related: [routing, ip-forwarding, router-architecture, nat, firewall-ids]
+refs: ["Slide W06 (Network Layer: Data Plane)", "Slide W08 (Network Layer: Control Plane)", "Kurose & Ross 9e, Bab 4.4 & 5.5"]
+---
+
+## Why
+
+Di model tradisional, **tiap router** jalanin algoritma routing sendiri (*per-router control plane*), dan tiap fungsi butuh kotak khusus: router, switch, firewall, NAT, load balancer. Ngubah perilaku jaringan berarti ngonfigurasi ratusan kotak satu-satu dan susah ngatur trafik sesuai keinginan (mis. "trafik dari A ke C lewat jalur ini, dari B ke C lewat jalur lain").
+
+**SDN** (*Software-Defined Networking*) misahin control plane dari perangkat. Ada **controller** yang (secara logis) terpusat dan ngitung aturan buat semua switch.
+
+## How
+
+Empat ciri SDN:
+
+1. **Generalized, flow-based forwarding**: keputusan bisa pakai banyak field header, bukan cuma IP tujuan.
+2. **Pemisahan data plane dan control plane.**
+3. Fungsi kontrol ada **di luar** switch, di controller.
+4. Fungsi jaringan jadi **aplikasi** yang bisa diprogram (routing, access control, load balancing).
+
+**Lapisan arsitektur:**
+
+| Lapisan | Isi |
+|---|---|
+| Aplikasi kontrol | routing, firewall, load balancer |
+| ↕ *northbound API* | |
+| Controller (mis. ODL, ONOS) | nyimpen state jaringan, ngitung aturan |
+| ↕ *southbound API* (OpenFlow) | |
+| Switch data plane | jalanin flow table |
+
+**Flow table (match + action).** Tiap entri: *match* (field dari link, network, transport layer: MAC, VLAN, IP src/dst, port TCP/UDP), *action* (forward ke port, drop, modify header, kirim ke controller), *priority*, dan *counter*. Satu mekanisme ini bisa niru banyak perangkat:
+
+- Router: match prefix IP tujuan, forward ke port.
+- Switch: match MAC tujuan, forward.
+- Firewall: match port TCP tertentu, drop.
+- NAT: match IP+port, rewrite, forward.
+
+**OpenFlow** jalan di atas TCP antara controller dan switch. Pesan controller → switch: *features*, *configure*, *modify-state* (tambah/hapus/ubah entri), *packet-out*. Pesan switch → controller: *packet-in*, *flow-removed*, *port status*.
+
+**Contoh skenario.** Link putus → switch kirim *port status* ke controller → controller update status link → aplikasi routing (mis. Dijkstra) ngitung ulang → controller kirim *modify-state* ke switch yang kena.
+
+## Rumus
+
+Logika tiap switch:
+
+$$
+\text{paket} \xrightarrow{\text{match prioritas tertinggi}} \text{action}
+$$
+
+Kalau ga ada entri yang cocok, aksi default biasanya kirim ke controller (*packet-in*) atau drop.
+
+## Jebakan Ujian
+
+- *Southbound* = controller ke switch (OpenFlow). *Northbound* = aplikasi ke controller.
+- "Terpusat" itu **secara logis**. Secara fisik controller biasanya terdistribusi biar tahan gagal dan skalabel.
+- OpenFlow **protokol** (pesan controller-switch) beda dengan OpenFlow **API** buat nentuin aksi forwarding.
+- Generalized forwarding itu fungsi **data plane** (Bab 4), controller-nya **control plane** (Bab 5).
+- Field match lintas layer: satu aturan bisa sekaligus cek MAC, IP, dan port TCP.

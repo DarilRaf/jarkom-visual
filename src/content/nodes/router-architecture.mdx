@@ -1,0 +1,66 @@
+---
+id: router-architecture
+title: Arsitektur Router & Scheduling
+layer: network-data
+order: 7
+weeks: [W06]
+exam: [UTS]
+summary: Di dalam router ada input port, switching fabric, dan output port. Antrian bisa numpuk di input (HOL blocking) atau output, dan scheduler milih paket mana yang keluar duluan.
+prev: tcp-congestion
+next: ipv4-datagram
+related: [ip-forwarding, tcp-congestion, delay-loss, sdn]
+refs: ["Slide W06 (Intro to Network Layer, IPv4 & IPv6)", "Kurose & Ross 9e, Bab 4.2"]
+---
+
+## Why
+
+Forwarding itu konsepnya sederhana (lihat tabel, kirim ke interface), tapi router harus ngelakuinnya buat jutaan paket per detik. Bagian dalam router nentuin **di mana paket nunggu** (sumber *queueing delay* dan loss) dan **siapa yang didahulukan**.
+
+## How
+
+**Input port**: terminasi fisik → protokol link layer → **lookup** di forwarding table (longest prefix match, sering pakai TCAM) → antri kalau fabric lagi sibuk. Pola ini disebut *match plus action*.
+
+**Switching fabric** (mindahin paket dari input ke output):
+
+| Jenis | Cara | Batasan |
+|---|---|---|
+| Memory | CPU nyalin paket ke memori lalu ke output (router generasi awal) | tiap paket lewat bus memori **2 kali** |
+| Bus | input langsung kirim lewat satu bus bersama | satu paket per waktu, dibatasi bandwidth bus |
+| Interconnection (crossbar, Clos) | banyak jalur paralel | bisa kirim beberapa paket sekaligus asal output-nya beda |
+
+**Input queueing.** Kalau fabric lebih lambat dari total laju input, paket antri di input. Masalahnya **HOL (head-of-line) blocking**: paket di depan antrian lagi nunggu output yang sibuk, jadi paket di belakangnya ikut ketahan walaupun output tujuannya kosong.
+
+**Output queueing.** Kalau paket datang dari fabric lebih cepat dari laju link keluar, paket antri di output. Kalau buffer penuh: buang paket yang baru datang (*tail drop*), atau buang berdasarkan prioritas, atau tandai (ECN).
+
+**Packet scheduling** di output:
+
+- **FIFO**: urut kedatangan.
+- **Priority**: kelas prioritas tinggi selalu duluan (kelas rendah bisa kelaparan).
+- **Round Robin**: giliran tiap kelas, satu paket per giliran.
+- **WFQ** (*Weighted Fair Queuing*): round robin dengan bobot, tiap kelas dapat jatah sesuai bobot.
+
+## Rumus
+
+Jatah bandwidth kelas $i$ di WFQ dengan link $R$:
+
+$$
+R_i = R \cdot \frac{w_i}{\sum_j w_j}
+$$
+
+Contoh: link 100 Mbps, bobot 3 : 1 : 1 → kelas pertama dapat 60 Mbps, dua lainnya 20 Mbps.
+
+Ukuran buffer (*rule of thumb*):
+
+$$
+B = \text{RTT} \cdot C \qquad \text{atau, untuk } N \text{ flow besar,} \qquad B = \frac{\text{RTT} \cdot C}{\sqrt{N}}
+$$
+
+Fabric ideal: laju switching $= N \times$ laju line kalau ada $N$ input.
+
+## Jebakan Ujian
+
+- **HOL blocking terjadi di input**, bukan output.
+- Fabric memory: lewat memori **dua kali** (tulis lalu baca), jadi throughput maksimum $\le B/2$ dengan $B$ bandwidth memori.
+- Bus ga ada paralelisme sama sekali. Crossbar bisa paralel **kalau output-nya beda**.
+- Buffer kebanyakan juga jelek: delay naik (*bufferbloat*), terutama buat aplikasi real-time dan TCP.
+- Priority scheduling ga adil buat kelas rendah. Yang ngejamin jatah minimum itu WFQ.

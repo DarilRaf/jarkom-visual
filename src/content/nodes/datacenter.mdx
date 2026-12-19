@@ -1,0 +1,61 @@
+---
+id: datacenter
+title: Jaringan Data Center
+layer: link
+order: 8
+weeks: [W11]
+exam: [UAS]
+summary: Puluhan ribu server dalam satu gedung disambung lewat switch bertingkat yang punya banyak jalur, plus load balancer di depan.
+prev: mpls
+next: symmetric-crypto
+related: [switch, sdn, tcp-congestion, mpls]
+refs: ["Slide W11 (MPLS, Data Center, Day in the Life)", "Kurose & Ross 9e, Bab 6.6"]
+---
+
+## Why
+
+Layanan besar (toko online, video, mesin pencari, cloud) jalan di **data center** berisi puluhan sampai ratusan ribu host yang letaknya berdekatan. Tantangannya:
+
+- banyak aplikasi sekaligus, masing-masing melayani klien dalam jumlah raksasa
+- harus tetap jalan walau ada switch atau link yang mati (*reliability*)
+- beban harus dibagi rata biar ga ada server, link, atau switch yang jadi *bottleneck*
+
+## How
+
+**Elemen jaringan, dari bawah ke atas:**
+
+1. **Server rack**, isinya sekitar 20–40 *blade* (host).
+2. **Top of Rack (ToR) switch**, satu per rack, nyambung ke tiap blade.
+3. **Tier-2 / aggregation switch**, tiap satu nyambung ke belasan ToR.
+4. **Tier-1 / core switch**, nyambung ke tier-2.
+5. **Border router**, pintu keluar ke Internet.
+
+Versi modernnya sering cuma dua lapis: **leaf** (setara ToR) dan **spine**, tiap leaf nyambung ke semua spine.
+
+**Multipath.** Antar switch disambung rapat, jadi antara dua rack ada **banyak jalur** yang saling lepas. Untungnya dua: throughput antar rack naik (trafik dibagi ke beberapa jalur) dan lebih tahan gangguan (ada cadangan).
+
+**Load balancer.** Request dari Internet masuk ke load balancer, yang mutusin server mana yang ngerjain, lalu balasannya dikirim balik ke klien. Ini *routing* di level aplikasi, dan bikin isi data center tersembunyi dari klien.
+
+**Inovasi protokol di data center:**
+
+- link: **RDMA over Converged Ethernet (RoCE)**, akses memori mesin lain langsung lewat jaringan
+- transport: **ECN** (*explicit congestion notification*) dipakai buat congestion control khusus data center
+- routing dan manajemen: **SDN** dipakai luas, plus naruh layanan yang saling butuh di rack yang sama atau berdekatan biar trafik ga sering naik ke tier-1/tier-2
+
+## Rumus
+
+Ga ada rumus wajib. Hitungan kasar yang bantu ngebayangin skala, contoh buatan: 40 rack × 32 blade = **1280 host** di bawah satu kelompok tier-2.
+
+Makin banyak spine $s$ di topologi leaf-spine, makin banyak jalur antar dua leaf:
+
+$$
+\text{jalur leaf} \to \text{leaf} = s \quad (\text{lewat satu spine masing-masing})
+$$
+
+## Jebakan Ujian
+
+- Urutan hierarki: **ToR → aggregation (tier-2) → core (tier-1) → border router**. Jangan kebalik.
+- Banyak jalur itu tujuannya **throughput + redundansi**, bukan sekadar backup.
+- Load balancer kerja di **lapisan aplikasi**, bukan sekadar switch biasa.
+- Trafik paling efisien itu yang tetap di **rack yang sama** (cuma lewat ToR). Trafik antar rack yang jauh harus naik ke tier atas yang kapasitasnya terbatas.
+- ECN itu mekanisme **transport layer** (sinyal macet tanpa harus ada paket hilang), meski dibahas di bab data center.

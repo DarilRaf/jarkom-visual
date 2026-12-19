@@ -1,0 +1,70 @@
+---
+id: tcp-reliable
+title: TCP Reliable Transfer & Flow Control
+layer: transport
+order: 9
+weeks: [W04]
+exam: [UTS]
+summary: TCP bikin aliran byte yang utuh dan urut di atas IP yang ga andal, pakai sequence number, ACK kumulatif, timer, dan rwnd biar penerima ga kebanjiran.
+prev: tcp-handshake
+next: tcp-congestion
+related: [tcp-handshake, tcp-congestion, udp, error-detection]
+refs: ["Slide W04 (Transport Layer, Socket, UDP & TCP)", "Kurose & Ross 9e, Bab 3.5"]
+---
+
+## Why
+
+Setelah handshake, TCP harus nganterin data yang **ga hilang, ga dobel, dan urut**, padahal IP di bawahnya bisa ngelakuin ketiganya. Selain itu penerima punya buffer terbatas, jadi pengirim ga boleh asal ngebut.
+
+## How
+
+**Header TCP** minimal 20 byte: port sumber dan tujuan, **sequence number** (32 bit), **ACK number** (32 bit), header length, flag (`SYN`, `ACK`, `FIN`, `RST`, `PSH`, `URG`, plus `ECE`/`CWR`), **receive window** (16 bit), checksum, urgent pointer.
+
+**Sequence number = nomor byte**, bukan nomor segmen. Segmen dengan `seq = 200` berisi 50 byte nutupin byte 200 sampai 249, jadi penerima balas `ack = 250` (byte berikutnya yang ditunggu). ACK-nya **kumulatif**: `ack = 250` berarti semua byte sebelum 250 udah aman.
+
+**Pengirim** (versi sederhana) cuma punya **satu timer** buat segmen tertua yang belum di-ACK:
+
+1. Data dari aplikasi → bikin segmen, jalanin timer kalau belum jalan.
+2. **Timeout** → kirim ulang segmen tertua yang belum di-ACK, timer di-restart (intervalnya dobel).
+3. **ACK baru** datang → geser batas yang udah di-ACK, restart timer kalau masih ada yang belum di-ACK.
+
+**Penerima** (aturan pembuatan ACK):
+
+| Kejadian di penerima | Aksi |
+|---|---|
+| Segmen urut datang, yang sebelumnya udah di-ACK semua | *delayed ACK*, tunggu sampai 500 ms |
+| Segmen urut datang, ada satu yang lagi nunggu di-ACK | langsung kirim satu ACK kumulatif |
+| Segmen lompat (ada celah) | langsung kirim **duplicate ACK** buat byte yang ditunggu |
+| Segmen nutup celah | langsung kirim ACK |
+
+**Fast retransmit**: kalau pengirim dapat **3 duplicate ACK** buat byte yang sama, segmen itu langsung dikirim ulang tanpa nunggu timeout.
+
+**Flow control**: penerima ngiklanin ruang kosong buffernya di field `rwnd`, pengirim jaga data yang belum di-ACK ga lebih dari `rwnd`. Kalau `rwnd = 0`, pengirim tetap kirim segmen 1 byte sesekali buat ngecek kapan buffer kosong lagi.
+
+## Rumus
+
+$$
+\text{EstRTT} = 0{,}875\,\text{EstRTT} + 0{,}125\,\text{SampleRTT},\quad
+\text{DevRTT} = 0{,}75\,\text{DevRTT} + 0{,}25\,\lvert \text{SampleRTT} - \text{EstRTT} \rvert
+$$
+
+$$
+\text{TimeoutInterval} = \text{EstRTT} + 4\,\text{DevRTT}
+$$
+
+Contoh: EstRTT 100 ms, DevRTT 10 ms, SampleRTT baru 120 ms. EstRTT jadi $87{,}5 + 15 = 102{,}5$ ms, DevRTT jadi $7{,}5 + 0{,}25 \times 17{,}5 = 11{,}875$ ms, Timeout $= 102{,}5 + 47{,}5 = 150$ ms. (Di sini DevRTT pakai EstRTT yang baru; cek konvensi soalnya.)
+
+Flow control:
+
+$$
+\text{rwnd} = \text{RcvBuffer} - (\text{LastByteRcvd} - \text{LastByteRead}),\qquad
+\text{LastByteSent} - \text{LastByteAcked} \le \text{rwnd}
+$$
+
+## Jebakan Ujian
+
+- ACK number itu **byte berikutnya yang ditunggu**, jadi `seq + panjang data`.
+- ACK kumulatif bikin **ACK yang hilang ga selalu bikin retransmisi**: kalau ACK berikutnya udah lewat, pengirim tahu semuanya sampai.
+- Fast retransmit butuh **3 duplicate ACK** (total 4 ACK dengan nomor sama), bukan 3 ACK.
+- Setelah timeout, interval timer **dobel**, bukan dihitung ulang dari EstRTT.
+- Flow control (`rwnd`, ngelindungin **penerima**) beda sama congestion control (`cwnd`, ngelindungin **jaringan**). Yang dipakai pengirim: yang paling kecil.

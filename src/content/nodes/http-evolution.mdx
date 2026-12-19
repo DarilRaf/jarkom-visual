@@ -1,0 +1,60 @@
+---
+id: http-evolution
+title: Evolusi HTTP (1.1 → 2 → 3)
+layer: app
+order: 2
+weeks: [W02, W05]
+exam: [UTS]
+summary: HTTP berkembang buat ngurangin RTT dan masalah head-of-line blocking, dari koneksi persistent di 1.1, multiplexing stream di HTTP/2, sampai HTTP/3 di atas QUIC.
+prev: web-cache
+next: quic
+related: [http, quic, tcp-handshake, tcp-reliable, web-cache]
+refs: ["Slide W02 (Web and HTTP)", "Slide W05 (HTTP Evolution & QUIC)", "Kurose & Ross 9e, Bab 2.2"]
+---
+
+## Why
+
+Satu halaman web modern berisi puluhan sampai ratusan objek (gambar, CSS, JS). Tiap versi HTTP berusaha memperbaiki satu masalah utama versi sebelumnya:
+
+- HTTP/1.0: buka koneksi baru untuk **setiap** objek → boros RTT.
+- HTTP/1.1: koneksi dipakai ulang, tapi objek dilayani **berurutan** → objek besar menahan objek kecil di belakangnya (**head-of-line blocking**).
+- HTTP/2: banyak objek dalam satu koneksi secara paralel, tapi masih di atas **satu** koneksi TCP → satu segmen hilang menahan semua stream.
+- HTTP/3: pindah ke **QUIC** di atas UDP, stream benar-benar independen.
+
+## How
+
+**HTTP/1.0 non-persistent**: tiap objek = 1 RTT buka TCP + 1 RTT request/response. OS harus menyiapkan sumber daya koneksi baru tiap kali; browser sering buka beberapa koneksi paralel buat mengakali.
+
+**HTTP/1.1 persistent**: koneksi TCP dibiarkan terbuka. Bisa juga *pipelining*: kirim beberapa request tanpa nunggu respon. Tapi server tetap membalas **urut sesuai kedatangan** (FCFS), jadi video besar di depan bikin gambar kecil di belakangnya ikut nunggu.
+
+**HTTP/2**:
+
+- Pesan dipecah jadi **frame** biner kecil, tiap objek jadi satu **stream**.
+- Frame dari berbagai stream **diselang-seling** (*multiplexing*) dalam satu koneksi TCP, jadi objek kecil ga ketahan objek besar.
+- Ada prioritas stream dan *server push* (server kirim objek sebelum diminta).
+- Kelemahan: TCP lihat semua sebagai satu aliran byte. Kalau satu segmen hilang, **semua stream** nunggu retransmisi (HOL blocking pindah ke level TCP).
+
+**HTTP/3**: HTTP di atas **QUIC**. Tiap stream punya pengiriman andal sendiri, enkripsi TLS 1.3 sudah menyatu, dan handshake lebih singkat.
+
+## Rumus
+
+Hitung waktu ambil 1 halaman base + 10 objek (abaikan waktu transmisi, satu koneksi):
+
+| Mode | Hitungan | Total |
+|---|---|---|
+| Non-persistent, serial | $11 \times 2\,\text{RTT}$ | 22 RTT |
+| Persistent tanpa pipelining | $2\,\text{RTT}$ (base) $+ 10 \times 1\,\text{RTT}$ | 12 RTT |
+| Persistent dengan pipelining | $2\,\text{RTT}$ (base) $+ 1\,\text{RTT}$ (semua objek) | 3 RTT |
+
+Per objek non-persistent:
+
+$$
+T_{\text{objek}} = 2\,\text{RTT} + \frac{L}{R}
+$$
+
+## Jebakan Ujian
+
+- HTTP/2 **masih pakai TCP**. Multiplexing-nya mengatasi HOL di level HTTP, tapi **bukan** HOL akibat loss di TCP.
+- Persistent ≠ pipelining. Persistent = koneksi dipakai ulang. Pipelining = request dikirim beruntun tanpa nunggu.
+- Halaman base tetap butuh 2 RTT (buka koneksi + request) di mode persistent; yang hemat itu objek-objek berikutnya.
+- HTTP/3 jalan di atas **UDP** (lewat QUIC), bukan TCP.

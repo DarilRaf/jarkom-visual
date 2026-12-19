@@ -58,7 +58,7 @@ Penjelasan ditulis ulang dengan bahasa sendiri. Gambar slide dan soal ujian arsi
 
 - [x] M0: scaffold, skema node, 3 node contoh (DHCP, ARP, DNS), side panel, deploy GitHub Pages
 - [x] M1: Peta Journey (animasi paket, enkapsulasi per layer, tabel switch/ARP/NAT/forwarding) + 10 node tulang punggung
-- [ ] M2: Peta Layer lengkap semua bab
+- [x] M2: node semua bab (Bab 1-7, sekitar 50 konsep), filter UTS/UAS, cari konsep, garis terkait waktu node dipilih
 - [ ] M3: Simulator Dijkstra vs DV, hop-by-hop IP/MAC/NAT
 - [ ] M4: Simulator multi-switch + ARP, CRC, BGP policy
 - [ ] M5: RSA/notasi kripto, TCP Reno, VLSM, halaman Exam

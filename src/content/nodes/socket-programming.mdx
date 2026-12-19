@@ -1,0 +1,69 @@
+---
+id: socket-programming
+title: Socket Programming (UDP vs TCP)
+layer: transport
+order: 5
+weeks: [W04]
+exam: [UTS]
+summary: Socket itu pintu antara aplikasi dan transport layer. UDP kirim paket satu-satu tanpa koneksi, TCP buka koneksi dulu lalu kirim aliran byte.
+prev: mux-demux
+next: udp
+related: [mux-demux, udp, tcp-handshake, app-architecture]
+refs: ["Slide W04 (Transport Layer, Socket, UDP & TCP)", "Kurose & Ross 9e, Bab 2.7"]
+---
+
+## Why
+
+Aplikasi ga ngurus kabel atau router. Dia cuma butuh "lubang" buat masukin dan ngambil data. Lubang itu **socket**, API yang disediain OS. Pas bikin socket, kita milih mau lewat **UDP** (`SOCK_DGRAM`) atau **TCP** (`SOCK_STREAM`). Pilihan ini ngubah alur program cukup banyak, dan bedanya sering ditanya.
+
+## How
+
+**UDP: ga ada koneksi, alamat ditempel di tiap paket.**
+
+```text
+Server                          Client
+socket(UDP)                     socket(UDP)
+bind(port 9000)
+recvfrom()  ← tunggu            sendto(data, (IP server, 9000))
+dapat (data, alamat client)
+sendto(balasan, alamat client)  recvfrom() ← dapat balasan
+```
+
+- Ga ada *handshake*. Client langsung kirim, jadi server **harus udah nyala** atau paketnya hilang begitu aja.
+- Tiap `sendto` wajib nyebut tujuan. Server tahu harus balas ke siapa dari alamat yang dikembalikan `recvfrom`.
+- Server cukup **satu socket** buat semua client.
+- Data bisa hilang atau datang ga urut, tapi batas pesan tetap (satu `sendto` = satu datagram).
+
+**TCP: buka koneksi dulu, lalu aliran byte.**
+
+```text
+Server                          Client
+socket(TCP)                     socket(TCP)
+bind(port 9000), listen()       
+accept()  ← tunggu              connect((IP server, 9000))  ← 3-way handshake
+  → connSocket baru
+recv() / send() di connSocket   send() / recv()  (tanpa alamat)
+close(connSocket)               close()
+```
+
+- Server punya **welcome socket** (yang `listen`). Tiap `accept()` ngasih **connection socket baru** khusus buat satu client.
+- Setelah tersambung, `send`/`recv` **ga perlu alamat** karena socket-nya udah terikat ke satu koneksi.
+- Data sampai utuh dan urut, tapi berupa **aliran byte**: dua `send` bisa kebaca jadi satu `recv`.
+
+## Rumus
+
+Jumlah socket di server TCP yang lagi melayani $n$ client sekaligus:
+
+$$
+\text{socket} = 1\ (\text{welcome}) + n\ (\text{connection})
+$$
+
+Server UDP dengan $n$ client: tetap $1$ socket.
+
+## Jebakan Ujian
+
+- Yang bikin handshake itu `connect()` di client (dan `accept()` di server nunggu hasilnya), **bukan** `send()` pertama.
+- Di TCP, server **harus jalan duluan** supaya `connect()` berhasil. Di UDP, kalau server belum jalan, client ga dapat error apa-apa, paketnya cuma hilang.
+- UDP: `sendto`/`recvfrom` bawa alamat. TCP: `send`/`recv` tanpa alamat. Kebalik itu jebakan klasik.
+- Port welcome socket dan connection socket di server itu **sama** (mis. 9000). Yang bikin beda 4-tuple-nya.
+- TCP ga jaga batas pesan, jadi aplikasi sendiri yang harus nandain akhir pesan (mis. newline atau panjang di depan).

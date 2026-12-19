@@ -1,0 +1,67 @@
+---
+id: ipv4-datagram
+title: Datagram IPv4 & Fragmentasi
+layer: network-data
+order: 3
+weeks: [W06]
+exam: [UTS]
+summary: Header IPv4 minimal 20 byte bawa alamat, TTL, protokol di atasnya, dan info fragmentasi. Datagram yang lebih besar dari MTU dipecah lalu disatukan lagi di tujuan.
+prev: router-architecture
+next: ip-addressing
+related: [ip-forwarding, ip-addressing, ipv6, icmp, network-attacks]
+refs: ["Slide W06 (Intro to Network Layer, IPv4 & IPv6)", "Kurose & Ross 9e, Bab 4.3"]
+---
+
+## Why
+
+Semua yang jalan di Internet akhirnya dibungkus jadi **datagram IP**. Router cuma baca header ini buat mutusin langkah berikutnya, jadi tiap field punya alasan: mencegah paket muter selamanya, tahu isinya TCP atau UDP, dan nanganin link yang ukuran frame-nya beda-beda.
+
+## How
+
+Field penting di header (20 byte tanpa *options*):
+
+| Field | Ukuran | Gunanya |
+|---|---|---|
+| Version, header length | 4 + 4 bit | IPv4, panjang header dalam satuan 4 byte |
+| Type of service (DSCP/ECN) | 8 bit | kelas layanan, tanda congestion |
+| Total length | 16 bit | header + data, maksimum 65 535 byte |
+| Identification, flags, fragment offset | 16 + 3 + 13 bit | buat fragmentasi |
+| TTL | 8 bit | dikurangi 1 tiap router, dibuang kalau 0 |
+| Protocol | 8 bit | isi payload: 6 = TCP, 17 = UDP, 1 = ICMP |
+| Header checksum | 16 bit | cuma ngecek header, dihitung ulang tiap hop |
+| Alamat sumber dan tujuan | 32 + 32 bit | |
+
+**Fragmentasi.** Tiap link punya **MTU** (ukuran frame maksimum, Ethernet 1500 byte). Kalau datagram lebih besar, router motong jadi beberapa fragmen:
+
+- semua fragmen punya **identification yang sama**,
+- **offset** nunjukin posisi data dalam satuan **8 byte**,
+- flag **MF = 1** (*more fragments*) kecuali fragmen terakhir,
+- kalau flag **DF** (*don't fragment*) nyala, router malah buang paket dan kirim ICMP.
+
+Penyatuan ulang cuma di **host tujuan**, bukan di router.
+
+## Rumus
+
+$$
+\text{data per fragmen} = \left\lfloor \frac{\text{MTU} - 20}{8} \right\rfloor \times 8,
+\qquad \text{offset}_k = \frac{\text{byte data sebelum fragmen } k}{8}
+$$
+
+Contoh: datagram 2400 byte (2380 data), MTU 1000. Data per fragmen $= \lfloor 980/8 \rfloor \times 8 = 976$.
+
+| Fragmen | Data | Total length | Offset | MF |
+|---|---|---|---|---|
+| 1 | 976 | 996 | 0 | 1 |
+| 2 | 976 | 996 | 122 | 1 |
+| 3 | 428 | 448 | 244 | 0 |
+
+Overhead TCP/IP tanpa option: $20 + 20 = 40$ byte per segmen.
+
+## Jebakan Ujian
+
+- Offset ditulis dalam **8 byte**, bukan byte. Fragmen kedua di contoh itu offset 122, bukan 976.
+- Total length tiap fragmen **termasuk header 20 byte**.
+- Data tiap fragmen (kecuali terakhir) **harus kelipatan 8**, makanya 980 dibulatin ke bawah jadi 976.
+- Kalau satu fragmen hilang, **seluruh datagram** gagal dirakit dan harus dikirim ulang oleh layer atas.
+- Header checksum dihitung ulang di tiap router karena **TTL berubah**.
+- Header length 4 bit dalam satuan 4 byte, jadi nilai 5 artinya 20 byte.

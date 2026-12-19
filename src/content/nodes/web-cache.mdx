@@ -1,0 +1,70 @@
+---
+id: web-cache
+title: Cookies & Web Cache
+layer: app
+order: 9
+weeks: [W02]
+exam: [UTS]
+summary: HTTP itu stateless, jadi cookie dipakai buat nyimpen state. Web cache (proxy) nyimpen salinan objek biar respon lebih cepat dan access link ga penuh.
+prev: app-architecture
+next: http-evolution
+related: [http, http-evolution, video-cdn, throughput, delay-loss]
+refs: ["Slide W02 (Web and HTTP: Cookies, Web Caches)", "Kurose & Ross 9e, Bab 2.2"]
+---
+
+## Why
+
+**HTTP stateless**: server ga ingat request sebelumnya. Tapi situs belanja perlu ingat isi keranjang dan status login. Di sisi lain, ribuan pengguna kampus yang buka objek yang sama berulang-ulang bikin access link ke Internet penuh. Dua masalah ini diselesaikan oleh **cookie** (state) dan **web cache** (performa).
+
+## How
+
+**Cookie** punya empat komponen:
+
+1. Header `Set-Cookie` di **response** HTTP pertama dari server.
+2. Header `Cookie` di **request** berikutnya dari browser.
+3. File cookie yang disimpan browser.
+4. Database di server yang memetakan ID cookie ke data pengguna.
+
+Cookie bisa dipakai buat login, keranjang, rekomendasi, tapi juga buat **tracking** lintas situs (cookie pihak ketiga dari iklan). Karena itu regulasi seperti GDPR mewajibkan persetujuan pengguna.
+
+**Web cache / proxy server.** Browser dikonfigurasi mengirim request ke proxy dulu:
+
+- Objek ada di cache (*hit*) → langsung dikirim ke browser.
+- Tidak ada (*miss*) → proxy minta ke server asli, simpan salinan, lalu kirim ke browser.
+
+Proxy berperan sebagai server (bagi browser) sekaligus client (bagi server asli). Biasanya dipasang oleh ISP atau institusi.
+
+**Conditional GET.** Biar salinan di cache ga basi, cache kirim request dengan header `If-Modified-Since: tanggal`. Kalau objek belum berubah, server balas `304 Not Modified` tanpa body. Kalau sudah berubah, balas `200 OK` beserta objek baru.
+
+## Rumus
+
+Contoh buatan: rata-rata objek 500 kbit, 28 request/detik dari LAN, access link 15 Mbps, delay Internet (dari router kampus ke server dan balik) 2 s.
+
+$$
+\text{trafik} = 28 \times 0{,}5 = 14 \text{ Mbps}, \qquad
+\rho_{\text{access}} = \frac{14}{15} \approx 0{,}93
+$$
+
+Utilisasi mendekati 1 → delay antri di access link melonjak.
+
+**Opsi 1, upgrade link ke 150 Mbps**: $\rho = 14/150 \approx 0{,}093$. Cepat, tapi mahal.
+
+**Opsi 2, pasang cache dengan hit rate 0,4**: cuma 60% request yang keluar.
+
+$$
+\text{trafik keluar} = 0{,}6 \times 14 = 8{,}4 \text{ Mbps}, \qquad \rho = \frac{8{,}4}{15} = 0{,}56
+$$
+
+$$
+\text{delay rata-rata} \approx 0{,}6 \times 2 \text{ s} + 0{,}4 \times (\text{beberapa ms}) \approx 1{,}2 \text{ s}
+$$
+
+Lebih cepat dari upgrade link, dan jauh lebih murah.
+
+## Jebakan Ujian
+
+- `Set-Cookie` ada di **response**, `Cookie` ada di **request**. Jangan kebalik.
+- Cookie bikin aplikasinya punya state, tapi **protokol HTTP-nya tetap stateless**.
+- Hit rate 0,4 berarti **60%** trafik yang tetap lewat access link.
+- Respon `304 Not Modified` **ga bawa** objek, cuma status. Header-nya `If-Modified-Since` ada di request.
+- Utilisasi dihitung dari trafik yang **lewat access link**, bukan trafik di LAN.

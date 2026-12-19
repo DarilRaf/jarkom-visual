@@ -1,0 +1,61 @@
+---
+id: layering
+title: Layering & Enkapsulasi (TCP/IP vs OSI)
+layer: physical
+order: 5
+weeks: [W01]
+exam: [UTS]
+summary: Jaringan dibagi jadi lapisan yang masing-masing ngasih layanan ke lapisan atasnya. Tiap lapisan nambah header sendiri ke data.
+prev: throughput
+next: app-architecture
+related: [app-architecture, ethernet, switch, ip-forwarding]
+refs: ["Slide W01 (Introduction: Protocol Layers)", "Kurose & Ross 9e, Bab 1.5"]
+---
+
+## Why
+
+Jaringan itu sistem yang rumit banget: aplikasi, transport, routing, kabel, sinyal radio. Kalau semuanya didesain jadi satu kesatuan, ganti satu bagian bisa merusak semuanya. **Layering** memecahnya jadi modul: tiap lapisan punya tugas jelas, memakai layanan lapisan bawahnya, dan memberi layanan ke lapisan atasnya. Selama antarmukanya sama, isi satu lapisan bisa diganti (misal Wi-Fi diganti Ethernet) tanpa ganggu yang lain.
+
+Sisi minusnya: bisa ada fungsi dobel di beberapa lapisan (misal pengecekan error di link dan transport).
+
+## How
+
+**Stack Internet (5 lapisan)** dan nama unit datanya:
+
+| Lapisan | Tugas | Unit data | Contoh |
+|---|---|---|---|
+| Application | layanan ke pengguna | *message* | HTTP, DNS, SMTP |
+| Transport | proses ke proses | *segment* | TCP, UDP |
+| Network | host ke host, routing | *datagram* | IP, protokol routing |
+| Link | node ke node tetangga | *frame* | Ethernet, Wi-Fi |
+| Physical | bit di media | bit | kabel, radio |
+
+**Model OSI** punya 7 lapisan: dua tambahan antara application dan transport, yaitu **presentation** (format, enkripsi, kompresi) dan **session** (sinkronisasi, checkpoint). Di Internet, dua fungsi ini dikerjakan oleh aplikasi sendiri kalau perlu.
+
+**Enkapsulasi.** Saat turun di pengirim, tiap lapisan menempelkan header-nya:
+
+`message` → `[Ht | message]` = segment → `[Hn | Ht | message]` = datagram → `[Hl | Hn | Ht | message]` = frame
+
+Di penerima, prosesnya dibalik (*decapsulation*), tiap lapisan mencopot header miliknya.
+
+**Perangkat dan lapisannya:**
+
+- **Host**: kelima lapisan.
+- **Router**: sampai network (L1–L3).
+- **Switch**: sampai link (L1–L2).
+
+## Rumus
+
+Overhead header (contoh buatan, abaikan preamble): data aplikasi 1000 byte + TCP 20 + IP 20 + Ethernet 18 (header 14 + CRC 4):
+
+$$
+\text{ukuran frame} = 1000 + 20 + 20 + 18 = 1058 \text{ byte}, \qquad
+\text{efisiensi} = \frac{1000}{1058} \approx 94{,}5\%
+$$
+
+## Jebakan Ujian
+
+- Hafalin pasangan nama unit: **message, segment, datagram, frame**. Soal PG suka nuker "packet" dan "datagram".
+- Switch **ga** baca header IP (L2), router **ga** baca header TCP (L3) dalam operasi normal. NAT pengecualian karena ikut ubah port.
+- Lapisan tambahan OSI adalah **presentation dan session**, letaknya di atas transport.
+- Urutan header di frame: header link paling luar, lalu network, lalu transport.

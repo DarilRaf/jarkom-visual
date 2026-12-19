@@ -1,0 +1,55 @@
+---
+id: quic
+title: QUIC
+layer: app
+order: 3
+weeks: [W02, W05]
+exam: [UTS]
+summary: Protokol di atas UDP yang menggabungkan handshake transport dan TLS 1.3, punya stream independen tanpa HOL blocking, dan bisa pindah jaringan tanpa putus. Dasar HTTP/3.
+prev: http-evolution
+next: dns
+related: [http-evolution, udp, tls, tcp-handshake, tcp-congestion]
+refs: ["Slide W02 (HTTP/3 & QUIC)", "Slide W05 (HTTP Evolution & QUIC)", "Kurose & Ross 9e, Bab 3.8"]
+---
+
+## Why
+
+TCP sudah dipakai puluhan tahun, tapi susah diubah: implementasinya ada di kernel OS dan banyak *middlebox* yang hanya paham TCP standar. Masalah yang ingin diselesaikan:
+
+- Buka HTTPS di atas TCP butuh beberapa RTT (TCP handshake, lalu TLS handshake) sebelum request pertama.
+- HOL blocking di TCP: satu segmen hilang menahan semua stream HTTP/2.
+- Koneksi TCP terikat ke 4-tuple IP+port. Pindah dari Wi-Fi ke 4G = koneksi putus.
+
+Solusinya: bangun fitur andal di **atas UDP**, di *user space* (library aplikasi), jadi bisa diperbarui cepat.
+
+## How
+
+QUIC adalah protokol **application layer** yang berjalan di atas UDP, dengan fitur:
+
+- **Handshake gabungan**: penyepakatan koneksi, congestion control, autentikasi, dan kunci enkripsi (TLS 1.3) dilakukan dalam **1 RTT**.
+- **0-RTT**: kalau client pernah terhubung ke server itu, data aplikasi bisa dikirim di paket pertama.
+- **Stream independen**: tiap objek punya stream dengan pengiriman andal dan urut sendiri. Loss di satu stream **ga** menahan stream lain.
+- **Selalu terenkripsi**: sebagian besar header pun dienkripsi.
+- **Connection ID**: koneksi dikenali lewat ID, bukan 4-tuple. Saat IP berubah (Wi-Fi → seluler), koneksi lanjut (*connection migration*).
+- **Error dan congestion control** mirip algoritma TCP yang sudah dikenal.
+
+**HTTP/3** = HTTP di atas QUIC. Pengembangan lanjutan seperti **Media over QUIC (MoQ)** memakai QUIC buat streaming media latensi rendah.
+
+## Rumus
+
+Hitung RTT sampai byte pertama response HTTP diterima (abaikan transmisi):
+
+| Kombinasi | RTT setup | + request/response | Total |
+|---|---|---|---|
+| TCP + TLS 1.2 + HTTP | 1 + 2 | 1 | 4 RTT |
+| TCP + TLS 1.3 + HTTP | 1 + 1 | 1 | 3 RTT |
+| QUIC (koneksi baru) + HTTP/3 | 1 | 1 | 2 RTT |
+| QUIC 0-RTT (resumption) | 0 | 1 | 1 RTT |
+
+## Jebakan Ujian
+
+- Di slide, QUIC disebut **application-layer protocol di atas UDP**, bukan pengganti UDP. Port UDP biasanya 443.
+- QUIC **reliable** walaupun jalan di atas UDP yang tidak reliable. Keandalannya diimplementasi di QUIC.
+- 0-RTT cuma bisa untuk server yang **pernah** dihubungi. Risikonya: data 0-RTT bisa di-*replay* penyerang.
+- QUIC mengatasi HOL blocking **antar stream**. Di dalam satu stream, data tetap diantar urut.
+- Connection migration bisa karena pakai **Connection ID**, bukan IP+port.

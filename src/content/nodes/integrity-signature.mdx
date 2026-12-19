@@ -1,0 +1,54 @@
+---
+id: integrity-signature
+title: Hash, Digital Signature & CA
+layer: security
+order: 4
+weeks: [W12]
+exam: [UAS]
+summary: Hash bikin sidik jari pesan. Tanda tangan digital = hash yang dienkripsi kunci privat. CA menjamin kunci publik beneran milik pemiliknya.
+prev: authentication
+next: network-attacks
+related: [rsa, authentication, tls, secure-email, ipsec]
+refs: ["Slide W12 (Security, bagian Message integrity & Certification Authorities)", "Kurose & Ross 9e, Bab 8.3"]
+---
+
+## Why
+
+Enkripsi menyembunyikan isi, tapi belum menjawab dua pertanyaan: **apa pesan ini diubah di jalan?** (integritas) dan **beneran dari Bob?** (autentikasi). Plus satu lagi buat transaksi: Bob **ga bisa nyangkal** pernah ngirim (*non-repudiation*).
+
+## How
+
+**Fungsi hash** $H(m)$:
+- *Many-to-one*: pesan sepanjang apa pun jadi ringkasan ukuran tetap (*message digest*). MD5 128 bit, SHA-1 160 bit.
+- Satu arah: dari digest $x$, ga mungkin secara komputasi nyari $m$ yang $H(m) = x$.
+- Internet checksum **bukan** hash kriptografis, karena gampang bikin dua pesan dengan checksum sama.
+
+**MAC (message authentication code)**: hash pesan yang dicampur rahasia bersama $s$, yaitu $H(m + s)$. Penerima yang tahu $s$ bisa ngitung ulang dan bandingin.
+
+**Digital signature**: Bob mengenkripsi **digest** pesan pakai **kunci privatnya**, $K_B^-(H(m))$, lalu kirim bareng $m$. Alice:
+1. hitung sendiri $H(m)$,
+2. buka tanda tangan pakai $K_B^+$,
+3. kalau dua hasil sama → pesan utuh dan yang tanda tangan pasti pemegang $K_B^-$.
+
+Yang ditandatangani digest, bukan seluruh pesan, karena RSA atas pesan panjang itu mahal.
+
+**Certification Authority (CA)**. Masalahnya: Trudy bisa bikin pesanan atas nama Bob, tanda tangan pakai kunci privat Trudy, lalu bilang ke toko "ini kunci publik Bob". Tokonya ketipu. Solusinya CA:
+- Bob daftar ke CA dan membuktikan identitasnya.
+- CA bikin **sertifikat** berisi (identitas Bob, $K_B^+$), ditandatangani pakai $K_{CA}^-$.
+- Siapa pun yang mau kunci Bob ambil sertifikatnya, verifikasi pakai $K_{CA}^+$ (sudah tertanam di browser/OS), lalu baru pakai $K_B^+$ di dalamnya.
+
+## Rumus
+
+$$
+\text{sig} = K_B^-\big(H(m)\big) \qquad \text{verifikasi: } K_B^+(\text{sig}) \stackrel{?}{=} H(m)
+$$
+
+Contoh angka kecil (kunci RSA $n = 55$, $e = 3$, $d = 27$): digest $H(m) = 6$ → $\text{sig} = 6^{27} \bmod 55 = 41$. Verifikasi $41^3 \bmod 55 = 6$, cocok.
+
+## Jebakan Ujian
+
+- **Tanda tangan pakai kunci privat pengirim**, verifikasi pakai kunci publik pengirim. Kebalikan dari enkripsi.
+- Hash saja cuma ngecek **integritas** (siapa pun bisa hitung hash). Signature nambah **autentikasi + non-repudiation**.
+- Digital signature **tidak** ngasih *confidentiality*, karena $m$ dikirim polos. Butuh enkripsi terpisah.
+- CA menandatangani **kunci publik** subjek (bukan kunci privat), pakai **kunci privat CA**.
+- Sertifikat *self-signed* atau dari CA yang ga ada di *trusted root store* bikin browser kasih peringatan.

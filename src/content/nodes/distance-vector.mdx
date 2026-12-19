@@ -1,0 +1,58 @@
+---
+id: distance-vector
+title: Distance Vector (Bellman-Ford)
+layer: network-control
+order: 4
+weeks: [W08]
+exam: [UAS]
+summary: Router cuma ngobrol sama tetangga, tukar vektor jarak, dan perbarui pakai Bellman-Ford sampai stabil.
+prev: link-state
+next: ospf
+related: [link-state, routing, ospf]
+sim: dijkstra-dv
+refs: ["Slide W08 (Network Layer: Control Plane)", "Kurose & Ross 9e, Bab 5.2"]
+---
+
+## Why
+
+Link state butuh peta lengkap. **Distance vector** (DV) lebih hemat: router ga perlu tahu seluruh topologi, cukup tahu **biaya ke tetangga** dan **vektor jarak** yang diiklankan tetangga. Sifatnya **iteratif**, **asinkron** (ga perlu jalan barengan), dan **terdistribusi**. RIP itu contoh protokol DV.
+
+## How
+
+Tiap node $x$ nyimpen:
+
+- $c(x,v)$: biaya ke tiap tetangga $v$
+- vektor jaraknya sendiri $D_x = [D_x(y) : y \in N]$
+- vektor jarak terakhir dari tiap tetangga
+
+Siklusnya: **tunggu** (ada perubahan biaya link lokal atau DV baru dari tetangga) → **hitung ulang** pakai Bellman-Ford → kalau $D_x$ berubah, **kirim** ke tetangga.
+
+**Iterasi pertama, contoh segitiga.** $c(x,y)=2$, $c(y,z)=1$, $c(x,z)=7$. Awalnya $D_x = [0, 2, 7]$ (ke $x, y, z$). Setelah terima DV dari $y$ dan $z$:
+
+- $D_x(y) = \min(2 + 0,\; 7 + 1) = 2$
+- $D_x(z) = \min(2 + 1,\; 7 + 0) = 3$, lewat $y$
+
+Jadi $D_x$ berubah jadi $[0, 2, 3]$ dan dikirim lagi ke tetangga.
+
+**Good news travels fast.** Kalau biaya link turun, kabar baiknya nyebar dalam beberapa iterasi aja.
+
+**Bad news travels slow (count-to-infinity).** Misal $c(x,y)=3$, $c(y,z)=1$, $c(z,x)=30$, jadi $D_y(x)=3$ dan $D_z(x)=4$ (lewat $y$). Lalu $c(x,y)$ naik jadi 40. $y$ lihat $z$ bilang "aku bisa ke $x$ dengan 4", jadi $D_y(x)=1+4=5$. $z$ balas $D_z(x)=1+5=6$, $y$ jadi 7, dan seterusnya naik 2 tiap putaran sampai $D_z(x)=30$ dan $D_y(x)=31$. Selama itu ada **routing loop** $y \leftrightarrow z$.
+
+**Poisoned reverse.** Kalau $z$ routing ke $x$ lewat $y$, $z$ bilang ke $y$ bahwa $D_z(x)=\infty$. Di contoh tadi $y$ langsung pakai link langsung (40), $z$ pindah ke link langsungnya (30), lalu $y$ jadi $\min(40, 1+30)=31$. Selesai cepat.
+
+## Rumus
+
+Persamaan Bellman-Ford:
+
+$$
+D_x(y) = \min_{v}\,\big\{ c(x, v) + D_v(y) \big\}
+$$
+
+Tetangga $v$ yang menang di $\min$ itu yang jadi **next hop** ke $y$ di forwarding table.
+
+## Jebakan Ujian
+
+- DV pakai **vektor tetangga dari iterasi sebelumnya**, bukan nilai yang baru kamu hitung di iterasi yang sama.
+- Di iterasi pertama, node yang bukan tetangga langsung masih $\infty$ di vektor awal.
+- Poisoned reverse cuma nyelesaiin loop **dua node**. Loop tiga node atau lebih tetap bisa count-to-infinity.
+- **LS vs DV:** LS pesannya $O(n \cdot E)$ dan konvergen $O(n^2)$; DV pesannya cuma antar tetangga, tapi waktu konvergennya bervariasi. Kalau ada router salah iklan, di LS dampaknya cuma ke tabelnya sendiri, di DV kesalahannya **menjalar** ke seluruh jaringan.

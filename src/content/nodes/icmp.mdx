@@ -1,0 +1,61 @@
+---
+id: icmp
+title: ICMP & Traceroute
+layer: network-control
+order: 9
+weeks: [W08]
+exam: [UAS]
+summary: Protokol pesan kontrol buat lapor error dan ping. Traceroute memanfaatkan pesan "TTL expired" buat memetakan jalur.
+prev: sdn
+next: net-management
+related: [ip-forwarding, ipv4-datagram, network-attacks, udp]
+refs: ["Slide W08 (Network Layer: Control Plane)", "Kurose & Ross 9e, Bab 5.6"]
+---
+
+## Why
+
+IP itu *best effort*: kalau paket dibuang di tengah jalan, pengirimnya ga dikasih tahu apa-apa. **ICMP** (*Internet Control Message Protocol*) dipakai host dan router buat saling kirim info level network:
+
+- **Lapor error**: host, network, port, atau protokol tujuan ga terjangkau; TTL habis.
+- **Echo request/reply**: dasar perintah `ping`.
+
+## How
+
+ICMP dianggap "di atas" IP karena **pesan ICMP dibawa di dalam datagram IP** (protocol number 1), tapi secara fungsi dia bagian dari network layer. Isi pesannya: **type**, **code**, dan **header IP + 8 byte pertama** datagram yang bikin error (biar pengirim tahu paket mana yang gagal).
+
+Beberapa type/code yang sering keluar:
+
+| Type | Code | Arti |
+|---|---|---|
+| 0 | 0 | echo reply (balasan ping) |
+| 3 | 0 / 1 | network / host tujuan unreachable |
+| 3 | 3 | **port** tujuan unreachable |
+| 8 | 0 | echo request (ping) |
+| 11 | 0 | **TTL expired** |
+| 12 | 0 | header IP rusak |
+
+**Cara kerja traceroute:**
+
+1. Sumber kirim beberapa segmen UDP ke tujuan dengan port yang kemungkinan besar ga dipakai. Set pertama TTL = 1, set kedua TTL = 2, dst. (biasanya 3 *probe* per TTL).
+2. Router ke-$n$ nerima datagram dengan TTL yang habis, buang datagramnya, dan balas ICMP **type 11 code 0**. Balasan ini berisi nama dan IP router itu.
+3. Sumber ukur RTT dari tiap probe sampai balasan ICMP datang.
+4. Berhenti saat segmen UDP **sampai di host tujuan**: host balas ICMP **type 3 code 3** (*port unreachable*), karena ga ada proses di port itu.
+
+## Rumus
+
+Probe dengan TTL $= n$ habis di router ke-$n$:
+
+$$
+\text{TTL}_{\text{awal}} = n \;\Rightarrow\; \text{balasan dari hop ke-}n
+$$
+
+RTT tiap hop = waktu balasan ICMP diterima − waktu probe dikirim.
+
+## Jebakan Ujian
+
+- Traceroute (versi Unix di slide) pakai **UDP + TTL**, dan berhenti karena **port unreachable** (3/3), bukan echo reply.
+- `ping` pakai echo request (8) dan echo reply (0).
+- Router yang buang paket karena TTL habis kirim **type 11**, bukan type 3.
+- ICMP dibawa di dalam IP, tapi **bukan** protokol transport.
+- RTT hop ke-5 bisa lebih kecil dari hop ke-4: tiap probe bisa lewat jalur atau antrean berbeda.
+- ICMP juga bisa disalahgunakan buat *flooding* (lihat Serangan Jaringan).

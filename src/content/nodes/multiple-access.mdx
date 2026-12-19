@@ -1,0 +1,73 @@
+---
+id: multiple-access
+title: Multiple Access (ALOHA, CSMA/CD)
+layer: link
+order: 6
+weeks: [W10]
+exam: [UAS]
+summary: Kalau banyak node berbagi satu medium, harus ada aturan kapan boleh ngomong. Bisa dibagi rata, rebutan (ALOHA, CSMA/CD), atau gantian.
+prev: error-detection
+next: ethernet
+related: [ethernet, switch, error-detection, delay-loss]
+refs: ["Slide W10 (Link Layer)", "Kurose & Ross 9e, Bab 6.3"]
+---
+
+## Why
+
+Ada dua jenis link: **point-to-point** (satu pengirim, satu penerima, mis. host ke port switch) dan **broadcast** (satu medium dipakai bareng, mis. Wi-Fi, kabel coax Ethernet jadul, upstream kabel TV). Di link broadcast, kalau dua node kirim barengan, sinyalnya tabrakan (*collision*) dan dua-duanya rusak.
+
+Masalahnya, koordinasi "siapa giliran" juga harus lewat channel yang sama, ga ada jalur khusus. Protokol idealnya: kalau cuma satu node yang kirim dia dapat rate penuh $R$, kalau $M$ node kirim masing-masing rata-rata $R/M$, terdesentralisasi, dan simpel.
+
+## How
+
+Ada tiga keluarga:
+
+| keluarga | idenya | contoh |
+|---|---|---|
+| *Channel partitioning* | potong channel jadi bagian tetap, tiap node dapat jatah eksklusif | TDMA (slot waktu), FDMA (frekuensi), CDMA (kode) |
+| *Random access* | ga dibagi, kirim pakai rate penuh, kalau tabrakan ya dipulihkan | ALOHA, slotted ALOHA, CSMA, CSMA/CD, CSMA/CA |
+| *Taking turns* | gantian, yang datanya banyak boleh giliran lebih lama | *polling* (ada master), *token passing* |
+
+Partitioning adil dan bebas tabrakan pas beban tinggi, tapi boros kalau cuma satu node aktif (slot node lain kosong). Random access kebalikannya.
+
+**Slotted ALOHA.** Waktu dibagi slot seukuran satu frame. Node kirim di awal slot, kalau tabrakan kirim ulang di slot berikutnya dengan peluang $p$. **Pure ALOHA** ga pakai slot, langsung kirim, jadi rawan tabrakan dua kali lipat.
+
+**CSMA** (*carrier sense*): dengerin dulu sebelum kirim, kalau sibuk tunggu. Tabrakan tetap bisa terjadi karena ada *propagation delay*: node B belum "dengar" bit dari A yang udah mulai kirim.
+
+**CSMA/CD** (Ethernet klasik), alurnya:
+
+1. NIC bikin frame. Cek channel: kosong langsung kirim, sibuk tunggu sampai kosong.
+2. Kalau selesai kirim tanpa tabrakan, beres.
+3. Kalau dengar transmisi lain sambil kirim (*collision detection*), **stop**, kirim sinyal *jam*.
+4. Masuk **binary exponential backoff**: setelah tabrakan ke-$m$, pilih $K$ acak dari $\{0, 1, \dots, 2^m - 1\}$, tunggu $K \cdot 512$ *bit time*, balik ke langkah 1.
+
+Makin sering tabrakan, rentang $K$ makin lebar, jadi otomatis menyesuaikan sama jumlah node yang rebutan.
+
+**CSMA/CA** dipakai Wi-Fi. Di nirkabel tabrakan susah dideteksi, jadi fokusnya menghindari tabrakan dan pakai ACK.
+
+## Rumus
+
+Efisiensi maksimum (fraksi waktu channel kepakai buat frame sukses, $N$ node banyak):
+
+$$
+\text{slotted ALOHA} = \frac{1}{e} \approx 0{,}37 \qquad \text{pure ALOHA} = \frac{1}{2e} \approx 0{,}18
+$$
+
+Efisiensi CSMA/CD:
+
+$$
+\text{efisiensi} = \frac{1}{1 + 5\,t_{prop}/t_{trans}}
+$$
+
+$t_{prop}$ = delay propagasi maksimum antar dua node di LAN, $t_{trans}$ = waktu kirim frame ukuran maksimum. Efisiensi mendekati 1 kalau $t_{prop} \to 0$ atau $t_{trans} \to \infty$.
+
+Contoh backoff: Ethernet 10 Mbps, satu *bit time* = 0,1 µs. Setelah tabrakan ke-3, $K \in \{0, \dots, 7\}$, jadi tunggu maksimal $7 \times 512 \times 0{,}1 = 358{,}4$ µs.
+
+## Jebakan Ujian
+
+- Rentang backoff itu $0$ sampai $2^m - 1$, **termasuk nol**. Setelah tabrakan pertama, pilihannya cuma 0 atau 1.
+- Satuan tunggunya **512 bit time**, bukan detik atau slot ALOHA.
+- CSMA **tetap** bisa tabrakan karena propagation delay. CSMA/CD bukan mencegah tabrakan, tapi motong waktu yang terbuang.
+- Pure ALOHA efisiensinya **setengah** slotted ALOHA, bukan dua kali.
+- Ethernet modern yang full-duplex lewat switch ga ada tabrakan lagi, tiap kabel ke switch jadi *collision domain* sendiri. CSMA/CD relevan buat topologi bus atau hub.
+- Wi-Fi pakai CSMA/**CA**, bukan CD.

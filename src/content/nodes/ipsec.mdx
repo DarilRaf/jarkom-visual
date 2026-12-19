@@ -1,0 +1,60 @@
+---
+id: ipsec
+title: IPsec & VPN
+layer: security
+order: 10
+weeks: [W12]
+exam: [UAS]
+summary: Keamanan di network layer. Tiap datagram dienkripsi dan diautentikasi, dipakai buat VPN antar kantor lewat internet publik.
+prev: tls
+next: firewall-ids
+related: [tls, ipv4-datagram, integrity-signature, firewall-ids]
+refs: ["Slide W12 (Security, bagian Network layer security: IPsec)", "Kurose & Ross 9e, Bab 8.7"]
+---
+
+## Why
+
+TLS cuma melindungi aplikasi yang sengaja memakainya. Perusahaan dengan banyak kantor butuh **semua** trafik antar kantor aman, termasuk trafik kontrol kayak BGP dan DNS, tanpa ngubah tiap aplikasi. IPsec melindungi di level **datagram IP**. Dengan ini, internet publik bisa dipakai seolah jaringan privat: **VPN**.
+
+## How
+
+**Dua mode:**
+- *Transport mode*: cuma **payload** datagram yang dienkripsi/diautentikasi, header IP asli tetap.
+- *Tunnel mode*: **seluruh datagram** (header asli + payload) dienkripsi, lalu dibungkus datagram baru dengan header IP baru yang menuju ujung tunnel (mis. router kantor lain). Ini mode yang dipakai VPN router ke router.
+
+**Dua protokol:**
+
+| | AH | ESP |
+|---|---|---|
+| Autentikasi sumber | ya | ya |
+| Integritas data | ya | ya |
+| Kerahasiaan (enkripsi) | **tidak** | **ya** |
+| Pemakaian | jarang | paling umum |
+
+**Security Association (SA).** Sebelum kirim, dibuat SA yang **satu arah** (dua arah = dua SA). Jadi walaupun IP itu *connectionless*, IPsec itu *connection-oriented*. Isi SA: **SPI** 32 bit (ID SA), IP ujung asal dan tujuan, algoritma + kunci enkripsi, algoritma + kunci integritas.
+
+**Isi datagram ESP tunnel:** `IP baru | ESP header (SPI, seq) | [IP asli + payload + ESP trailer] terenkripsi | ESP auth (MAC)`.
+
+**Dua database:** **SPD** (*Security Policy Database*) memutuskan **apa** yang dilakukan ke datagram (pakai IPsec atau ngga, SA mana). **SAD** (*Security Association Database*) menyimpan **gimana** caranya; penerima mencari SA di SAD pakai SPI.
+
+**Sequence number** mulai dari 0 dan naik tiap datagram. Penerima pakai *window* buat nolak duplikat, mencegah *replay*.
+
+**IKE** menggantikan setting SA manual (ga praktis buat ratusan ujung). Autentikasi pakai **PSK** (rahasia bersama) atau **PKI** (sertifikat). Fase 1 bikin IKE SA dua arah (mode *main* atau *aggressive*), fase 2 menegosiasikan sepasang IPsec SA.
+
+## Rumus
+
+Tambahan ukuran per datagram di tunnel mode kira-kira:
+
+$$
+\text{overhead} \approx 20_{\text{IP baru}} + 8_{\text{SPI+seq}} + \text{padding} + 2_{\text{pad len, next hdr}} + \text{MAC}
+$$
+
+Karena itu MTU efektif di dalam VPN lebih kecil, dan datagram besar lebih gampang kena fragmentasi.
+
+## Jebakan Ujian
+
+- **AH tidak mengenkripsi.** Kerahasiaan cuma dari **ESP**.
+- SA itu **satu arah**. Komunikasi dua arah butuh dua SA.
+- Di tunnel mode, Trudy di antara dua router **ga bisa lihat** IP asli, protokol, maupun port. Dia cuma lihat IP kedua ujung tunnel.
+- SPD = **apa**, SAD = **gimana**. Penerima pakai **SPI** buat indeks SAD.
+- Replay dicegah **sequence number + window**, bukan nonce.

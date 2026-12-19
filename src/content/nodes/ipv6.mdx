@@ -1,0 +1,61 @@
+---
+id: ipv6
+title: IPv6 & Tunneling
+layer: network-data
+order: 4
+weeks: [W06]
+exam: [UTS]
+summary: IPv6 pakai alamat 128 bit dan header tetap 40 byte yang lebih sederhana. Selama transisi, datagram IPv6 dibungkus di dalam IPv4 (tunneling).
+prev: nat
+next: link-state
+related: [ipv4-datagram, ip-addressing, nat, icmp]
+refs: ["Slide W06 (Intro to Network Layer, IPv4 & IPv6)", "Kurose & Ross 9e, Bab 4.3.4"]
+---
+
+## Why
+
+Alamat IPv4 cuma $2^{32}$ (sekitar 4,3 miliar) dan udah habis dibagi. NAT dan CIDR cuma nunda masalah. **IPv6** ngasih ruang alamat $2^{128}$, sekalian nyederhanain header biar router bisa proses lebih cepat.
+
+## How
+
+**Format alamat**: 8 grup heksa 16 bit, dipisah titik dua. Nol di depan grup boleh dibuang, dan **satu** deretan grup nol berturut-turut boleh diganti `::`.
+`2001:0db8:0000:0000:0000:0000:0000:00a1` → `2001:db8::a1`
+
+**Header IPv6** (tetap 40 byte):
+
+| Field | Ukuran | Catatan |
+|---|---|---|
+| Version | 4 bit | nilai 6 |
+| Traffic class | 8 bit | mirip TOS di IPv4 |
+| Flow label | 20 bit | nandain paket dari satu "flow" |
+| Payload length | 16 bit | panjang data setelah header |
+| Next header | 8 bit | protokol di atasnya atau extension header |
+| Hop limit | 8 bit | pengganti TTL |
+| Alamat sumber dan tujuan | 128 + 128 bit | |
+
+**Yang dihapus dibanding IPv4:**
+
+- **header checksum** (udah ada di link layer dan transport, dan biar router ga hitung ulang tiap hop),
+- **fragmentasi di router**: kalau kebesaran, router buang dan kirim ICMPv6 *Packet Too Big*, pengirim yang motong,
+- **options** di header utama (pindah ke *extension header* lewat next header).
+
+**Tunneling**: router di tengah belum semua ngerti IPv6. Router IPv6 di pinggir tunnel **membungkus seluruh datagram IPv6** jadi payload datagram IPv4 (protocol = 41), dikirim lewat router IPv4 biasa, lalu dibuka lagi di ujung tunnel. Router di tengah ga tahu ada IPv6 di dalamnya.
+
+## Rumus
+
+$$
+2^{128} \approx 3{,}4 \times 10^{38} \text{ alamat}
+\qquad\text{vs}\qquad
+2^{32} \approx 4{,}3 \times 10^{9}
+$$
+
+Overhead tunnel: $40$ (header IPv6) $+ 20$ (header IPv4 pembungkus) $= 60$ byte header sebelum transport.
+
+## Jebakan Ujian
+
+- Header IPv6 itu **tetap 40 byte**, dua kali IPv4 minimum, walau alamatnya 4 kali lebih panjang.
+- IPv6 **ga punya checksum header** dan router **ga fragmentasi**.
+- `::` cuma boleh **sekali** dalam satu alamat, kalau dua kali jadi ambigu.
+- Pada tunneling, alamat IPv4 luar itu alamat **ujung-ujung tunnel**, bukan host asal dan tujuan.
+- Flow label baru ada di IPv6; jangan ketuker sama traffic class.
+- Hop limit = TTL, cuma ganti nama.

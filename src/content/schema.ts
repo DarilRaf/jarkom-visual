@@ -10,7 +10,7 @@ export const LAYERS = [
   { id: 'network-data', name: 'Network · Data Plane', hint: 'IP, forwarding, DHCP, NAT' },
   { id: 'network-control', name: 'Network · Control Plane', hint: 'LS, DV, OSPF, BGP, SDN' },
   { id: 'link', name: 'Link', hint: 'MAC, ARP, Ethernet, switch, VLAN' },
-  { id: 'physical', name: 'Physical', hint: 'media, delay, throughput' },
+  { id: 'physical', name: 'Physical & Dasar', hint: 'media, switching, delay, layering' },
   { id: 'security', name: 'Security (lintas layer)', hint: 'kripto, TLS, IPsec, firewall' },
 ] as const
 
@@ -66,8 +66,12 @@ export function validateNodes(entries: { file: string; meta: NodeMeta | undefine
     if (typeof meta.order !== 'number') errors.push(`${file}: order wajib angka`)
     for (const e of meta.exam ?? []) if (e !== 'UTS' && e !== 'UAS') errors.push(`${file}: exam "${e}" tidak valid`)
   }
+  const slots = new Map<string, string>()
   for (const { file, meta } of entries) {
     if (!meta) continue
+    const slot = `${meta.layer}#${meta.order}`
+    if (slots.has(slot)) errors.push(`${file}: order ${meta.order} di lane ${meta.layer} bentrok dengan ${slots.get(slot)}`)
+    else slots.set(slot, meta.id)
     for (const ref of [meta.prev, meta.next, ...(meta.related ?? [])]) {
       if (ref && !ids.has(ref)) errors.push(`${file}: rujukan ke node "${ref}" tidak ada`)
     }

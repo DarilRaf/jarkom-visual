@@ -1,0 +1,54 @@
+---
+id: link-state
+title: Link State (Dijkstra)
+layer: network-control
+order: 3
+weeks: [W08]
+exam: [UAS]
+summary: Tiap router punya peta topologi lengkap, lalu hitung jalur termurah ke semua tujuan pakai Dijkstra.
+prev: ipv6
+next: distance-vector
+related: [routing, distance-vector, ospf, ip-forwarding]
+sim: dijkstra-dv
+refs: ["Slide W08 (Network Layer: Control Plane)", "Kurose & Ross 9e, Bab 5.2"]
+---
+
+## Why
+
+Routing butuh jawaban "lewat tetangga mana jalur termurah ke tujuan X?". Pendekatan **link state** (LS) bilang: kumpulin dulu **seluruh** peta jaringan, baru hitung sendiri. Ini algoritma **global**: tiap router tahu semua node dan biaya semua link. Hasil hitungannya dipakai buat ngisi forwarding table.
+
+## How
+
+1. **Flooding.** Tiap router nyebar *link state advertisement* (LSA) berisi biaya link ke tetangganya ke **semua** router lain. Setelah itu semua router pegang peta yang sama.
+2. **Dijkstra.** Tiap router jalanin Dijkstra dari dirinya sendiri sebagai sumber. Ada himpunan $N'$ berisi node yang jalur termurahnya udah pasti. Tiap iterasi, ambil node di luar $N'$ dengan $D$ terkecil, masukin ke $N'$, lalu perbarui $D$ tetangga-tetangganya.
+3. **Forwarding table.** Dari tabel predecessor $p(\cdot)$, telusuri mundur buat cari **hop pertama** ke tiap tujuan.
+
+Contoh topologi buatan: $c(u,v)=2$, $c(u,x)=1$, $c(u,w)=5$, $c(v,x)=2$, $c(v,w)=3$, $c(x,w)=3$, $c(x,y)=1$, $c(y,w)=1$. Sumber $u$:
+
+| Step | $N'$ | $D(v),p(v)$ | $D(w),p(w)$ | $D(x),p(x)$ | $D(y),p(y)$ |
+|---|---|---|---|---|---|
+| 0 | u | 2, u | 5, u | **1, u** | $\infty$ |
+| 1 | ux | **2, u** | 4, x | | 2, x |
+| 2 | uxv | | 4, x | | **2, x** |
+| 3 | uxvy | | **3, y** | | |
+| 4 | uxvyw | | | | |
+
+Step 2 ada seri ($v$ dan $y$ sama-sama 2), boleh pilih salah satu, hasil akhirnya sama. Forwarding table $u$: ke $v$ lewat link $(u,v)$; ke $x$, $y$, dan $w$ lewat link $(u,x)$, karena $w \leftarrow y \leftarrow x \leftarrow u$.
+
+## Rumus
+
+Update tiap iterasi, untuk tiap tetangga $v$ dari node $w$ yang baru masuk $N'$:
+
+$$
+D(v) = \min\big(D(v),\; D(w) + c(w, v)\big)
+$$
+
+Kompleksitas: $n$ iterasi, tiap iterasi cek semua node di luar $N'$, jadi $O(n^2)$. Pakai heap bisa $O(n \log n)$. Pesan flooding: tiap router nyebar ke semua, total $O(n^2)$ pesan.
+
+## Jebakan Ujian
+
+- Isi tabel Dijkstra **cuma diperbarui** kalau lewat node baru lebih murah (tanda $<$, bukan $\le$). Kalau sama, predecessor lama dipertahankan.
+- Yang masuk forwarding table itu **link/hop pertama**, bukan predecessor terakhir. Telusuri mundur sampai ketemu tetangga langsung sumber.
+- Kolom node yang udah masuk $N'$ dikosongin di baris berikutnya, jangan diisi ulang.
+- Kalau biaya link bergantung **volume trafik**, rute bisa **oscillation**: semua router pindah ke jalur sepi, jalur itu jadi ramai, semua pindah lagi.
+- LS itu **global** (tahu semua topologi), DV itu **desentralisasi** (cuma tahu tetangga). OSPF pakai LS.

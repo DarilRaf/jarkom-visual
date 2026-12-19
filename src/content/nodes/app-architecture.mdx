@@ -1,0 +1,56 @@
+---
+id: app-architecture
+title: Arsitektur Aplikasi & Socket
+layer: app
+order: 1
+weeks: [W02]
+exam: [UTS]
+summary: Aplikasi jaringan itu proses di host berbeda yang ngobrol lewat socket. Modelnya client-server atau P2P, dan tiap aplikasi milih layanan transport yang cocok.
+prev: layering
+next: web-cache
+related: [socket-programming, mux-demux, udp, tcp-handshake, http]
+refs: ["Slide W02 (Application Layer: Principles)", "Kurose & Ross 9e, Bab 2.1"]
+---
+
+## Why
+
+Waktu bikin aplikasi jaringan, kamu cuma nulis program yang jalan di **host** (end system), bukan di router. Router di inti jaringan ga jalanin kode aplikasi. Pertanyaannya: gimana dua program di komputer berbeda saling ketemu, dan layanan transport apa yang mereka butuhin?
+
+## How
+
+**Dua arsitektur:**
+
+- **Client-server**: server selalu nyala, IP tetap, sering di data center. Client nyambung sesekali, IP bisa berubah, dan client **ga** ngobrol langsung satu sama lain. Contoh: web, e-mail.
+- **P2P**: ga ada server yang selalu nyala. Peer saling minta dan kasih layanan, jadi kapasitas bertambah seiring jumlah peer (*self-scalability*). Tantangannya: peer datang-pergi dan IP-nya berubah. Contoh: BitTorrent.
+
+**Proses dan socket.** Yang berkomunikasi sebenarnya **proses**. Proses yang memulai = client, yang menunggu = server (bahkan di P2P, dalam satu sesi tetap ada peran ini). Proses kirim dan terima pesan lewat **socket**, ibarat pintu antara aplikasi dan lapisan transport yang dikelola OS.
+
+**Alamat proses** = IP host + **nomor port**. Port umum: HTTP 80, HTTPS 443, DNS 53, SMTP 25.
+
+**Kebutuhan layanan transport** tiap aplikasi:
+
+| Aplikasi | Data harus utuh? | Sensitif waktu? | Butuh throughput? |
+|---|---|---|---|
+| Transfer file, web, e-mail | ya | tidak | elastis |
+| Video call, game | toleran sedikit loss | ya (puluhan–ratusan ms) | ya |
+| Streaming tersimpan | toleran sedikit loss | beberapa detik | ya |
+
+**TCP** kasih: reliable, urut, flow control, congestion control, connection-oriented. **UDP** kasih: cuma kirim apa adanya, tanpa jaminan. **Keduanya ga ngasih** jaminan waktu, throughput, atau keamanan. Keamanan ditambah lewat **TLS** di atas TCP (di level aplikasi).
+
+## Rumus
+
+Identitas proses tujuan:
+
+$$
+\text{alamat proses} = (\text{IP host},\ \text{port})
+$$
+
+Contoh: browser ke `93.184.216.34:443` (HTTPS), resolver ke `8.8.8.8:53` (DNS). IP saja ga cukup, karena satu host bisa jalanin banyak proses server.
+
+## Jebakan Ujian
+
+- IP **ga cukup** buat ngenalin proses. Harus IP + port.
+- TCP dan UDP **sama-sama ga menjamin** delay atau throughput. TCP cuma jamin reliable dan urut.
+- TLS bukan protokol transport baru, tapi lapisan di atas TCP yang diimplementasi di aplikasi (lewat library).
+- Di P2P pun, untuk tiap sesi tetap ada proses client (yang mulai) dan proses server (yang nunggu).
+- Protokol aplikasi bisa **terbuka** (didefinisikan RFC, mis. HTTP) atau **proprietary** (mis. protokol internal aplikasi chat).

@@ -1,0 +1,60 @@
+---
+id: net-management
+title: Manajemen Jaringan (SNMP, NETCONF/YANG)
+layer: network-control
+order: 10
+weeks: [W08]
+exam: [UAS]
+summary: Admin ngawasin dan ngonfigurasi ratusan perangkat lewat protokol manajemen. SNMP baca/tulis MIB, NETCONF/YANG ngatur konfigurasi satu jaringan.
+prev: icmp
+next: error-detection
+related: [sdn, icmp, udp]
+refs: ["Slide W08 (Network Layer: Control Plane)", "Kurose & Ross 9e, Bab 5.7"]
+---
+
+## Why
+
+Jaringan kampus atau ISP isinya ribuan perangkat: router, switch, AP, server. Admin perlu tahu kalau ada interface mati, link penuh, atau konfigurasi beda dari seharusnya, dan perlu ngubah konfigurasi banyak perangkat tanpa login satu-satu.
+
+## How
+
+**Komponen manajemen jaringan:**
+
+| Komponen | Peran |
+|---|---|
+| *Managing server* | aplikasi di pusat, biasanya ada admin manusia di belakangnya |
+| *Managed device* | perangkat yang bisa dikonfigurasi (router, switch, host) |
+| *Agent* | program di perangkat yang ngobrol sama server |
+| *Data* | state perangkat: konfigurasi, data operasional, statistik |
+| Protokol manajemen | buat query, konfigurasi, dan laporan kejadian |
+
+**Tiga cara operator ngatur jaringan:**
+
+1. **CLI**: ketik atau script perintah langsung ke tiap perangkat (mis. lewat SSH).
+2. **SNMP/MIB**: baca atau set data perangkat lewat SNMP.
+3. **NETCONF/YANG**: lebih abstrak dan holistik, fokus ke konfigurasi **banyak perangkat sekaligus**.
+
+**SNMP** (*Simple Network Management Protocol*) jalan di atas **UDP**. Data perangkat disusun di **MIB** (*Management Information Base*), mis. jumlah datagram yang dibuang. Dua mode:
+
+- **Request/response**: server minta atau set nilai, agent balas.
+- **Trap**: agent kirim duluan tanpa diminta, buat ngabarin kejadian penting (mis. link down).
+
+Jenis pesan: `GetRequest`, `GetNextRequest`, `GetBulkRequest` (server ambil data), `SetRequest` (server set nilai MIB), `Response` (agent balas), `Trap` (agent lapor kejadian).
+
+**NETCONF/YANG.** **YANG** itu bahasa pemodelan data: nentuin struktur, sintaks, dan batasan data konfigurasi. **NETCONF** itu protokol buat kirim aksi dan data yang sesuai model YANG ke/dari perangkat, pakai pesan RPC berformat XML lewat transport aman. Kelebihannya, perubahan konfigurasi bisa dibikin **atomik** di banyak perangkat (berhasil semua atau batal semua).
+
+## Rumus
+
+Ga ada rumus. Peta singkatnya:
+
+$$
+\text{SNMP} = \text{baca/tulis MIB},\quad \text{NETCONF} = \text{protokol},\quad \text{YANG} = \text{model data}
+$$
+
+## Jebakan Ujian
+
+- SNMP jalan di atas **UDP**, bukan TCP.
+- **Trap** itu dari **agent ke manager** dan ga diminta. Get/Set itu dari manager ke agent.
+- YANG itu **bahasa pemodelan data**, bukan protokol. Protokolnya NETCONF.
+- MIB itu kumpulan objek data di perangkat, bukan pesan.
+- NETCONF lebih fokus ke **konfigurasi** satu jaringan utuh, SNMP lebih banyak dipakai buat **monitoring**.

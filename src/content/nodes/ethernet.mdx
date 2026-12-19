@@ -1,0 +1,59 @@
+---
+id: ethernet
+title: Ethernet & MAC Address
+layer: link
+order: 1
+weeks: [W10]
+exam: [UAS]
+summary: Teknologi LAN kabel yang paling dominan. Datagram IP dibungkus jadi frame Ethernet yang dialamatkan pakai MAC 48 bit.
+prev: multiple-access
+next: switch
+related: [switch, arp, vlan, error-detection, multiple-access]
+refs: ["Slide W10 (Link Layer)", "Kurose & Ross 9e, Bab 6.4"]
+---
+
+## Why
+
+IP address itu buat nganter paket **lintas jaringan**. Tapi buat pindah dari satu interface ke interface lain yang nyambung langsung (satu subnet), link layer pakai alamatnya sendiri: **MAC address**. Ethernet jadi standar LAN kabel karena murah, simpel, dan kecepatannya terus naik dari 10 Mbps sampai ratusan Gbps dengan format frame yang tetap sama.
+
+## How
+
+**MAC address** panjangnya **48 bit**, ditulis heksadesimal, mis. `3C-A9-F4-10-7E-02`. Ditanam di ROM NIC (meski bisa diubah lewat software). 24 bit pertama itu jatah pabrikan dari IEEE, jadi tiap NIC unik. Alamat broadcast-nya `FF-FF-FF-FF-FF-FF`.
+
+Analogi: MAC itu kayak NIK, nempel ke orangnya dan ga berubah walau pindah kota. IP itu kayak alamat rumah, berubah kalau pindah jaringan. MAC **flat** (ga ada struktur lokasi), IP **hierarkis** (prefix nunjukin jaringan).
+
+**Struktur frame Ethernet:**
+
+| field | ukuran | fungsi |
+|---|---|---|
+| *preamble* | 8 byte | 7 byte `10101010` + 1 byte `10101011`, nyamain clock penerima |
+| MAC tujuan | 6 byte | NIC nerima frame kalau cocok atau broadcast, selain itu dibuang |
+| MAC sumber | 6 byte | dipakai switch buat belajar |
+| *type* | 2 byte | protokol di atasnya (biasanya IPv4, bisa juga ARP), buat demux |
+| data | 46 sampai 1500 byte | datagram IP |
+| CRC | 4 byte | deteksi error, rusak berarti frame di-drop |
+
+**Sifat Ethernet:** *connectionless* (ga ada handshake antar NIC) dan *unreliable* (penerima ga kirim ACK/NAK). Frame yang di-drop baru ketolong kalau di atasnya ada TCP.
+
+**Topologi:** dulu **bus** (kabel coax), semua node satu *collision domain* jadi butuh CSMA/CD. Sekarang **switched**: semua host colok ke switch, tiap kabel jalan sendiri tanpa tabrakan.
+
+## Rumus
+
+Overhead frame (tanpa preamble): header 14 byte + CRC 4 byte = **18 byte**.
+
+$$
+\text{ukuran frame} = 14 + \text{datagram IP} + 4
+$$
+
+Contoh enkapsulasi: data aplikasi 500 byte → + TCP 20 = segmen 520 → + IP 20 = datagram 540 → frame $14 + 540 + 4 = 558$ byte.
+
+Efisiensi payload untuk data 1500 byte: $\frac{1500}{1518} \approx 98{,}8\%$ (belum hitung preamble).
+
+## Jebakan Ujian
+
+- MAC **48 bit** (6 byte), IPv4 **32 bit**. Jangan ketuker.
+- Field data minimal **46 byte**. Datagram yang lebih kecil dikasih *padding*.
+- Preamble biasanya **ga dihitung** sebagai bagian frame waktu soal minta ukuran frame. Baca soalnya.
+- Ethernet cuma **deteksi** error (CRC), ga ada ACK, ga kirim ulang.
+- Di tiap hop router, header Ethernet **dibikin baru** (MAC sumber = interface router, MAC tujuan = next hop), sementara IP sumber dan tujuan tetap.
+- Field *type* ini yang bikin penerima tahu payload-nya harus dikasih ke IP atau ARP.

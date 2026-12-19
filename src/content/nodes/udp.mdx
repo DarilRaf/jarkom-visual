@@ -1,0 +1,63 @@
+---
+id: udp
+title: UDP & Internet Checksum
+layer: transport
+order: 6
+weeks: [W03, W04]
+exam: [UTS]
+summary: UDP cuma nambah port dan checksum di atas IP. Ringan, tanpa koneksi, tanpa jaminan sampai, cocok buat DNS, streaming, dan QUIC.
+prev: socket-programming
+next: tcp-handshake
+related: [mux-demux, socket-programming, dns, quic, error-detection]
+refs: ["Slide W03 (Video Streaming, CDN & UDP)", "Slide W04 (Transport Layer, Socket, UDP & TCP)", "Kurose & Ross 9e, Bab 3.3"]
+---
+
+## Why
+
+Ga semua aplikasi butuh semua fitur TCP. DNS cuma tanya-jawab satu paket, game dan video call lebih suka data telat dibuang daripada ditunggu. **UDP** ngasih layanan paling minim:
+
+- **ga ada handshake** (ga nambah RTT di awal),
+- **ga ada state koneksi** di pengirim dan penerima,
+- **header kecil** (8 byte, TCP minimal 20),
+- **ga ada congestion control**, jadi bisa kirim secepat aplikasi mau.
+
+Kalau butuh keandalan, aplikasinya sendiri yang nambahin (contohnya QUIC di HTTP/3).
+
+## How
+
+Header UDP isinya 4 field, masing-masing 16 bit:
+
+| Port sumber | Port tujuan | Length (header + data, byte) | Checksum |
+|---|---|---|---|
+
+**Internet checksum** dipakai buat deteksi bit yang berubah:
+
+1. Pengirim pecah segmen jadi kata 16 bit, lalu dijumlahin.
+2. Kalau ada *carry* keluar dari bit ke-16, carry itu **ditambahin balik** ke bit paling kanan (*wraparound*).
+3. Hasil akhir di-**one's complement** (semua bit dibalik). Itu nilai checksum.
+4. Penerima jumlahin semua kata **termasuk checksum**. Hasilnya harus `1111 1111 1111 1111`. Kalau ada bit 0, berarti ada error.
+
+## Rumus
+
+Contoh dua kata 16 bit (heksa):
+
+$$
+\texttt{A3F1} + \texttt{7C2E} = \texttt{1201F}
+$$
+
+Carry `1` di depan dibungkus ke belakang: $\texttt{201F} + 1 = \texttt{2020}$.
+
+$$
+\text{checksum} = \overline{\texttt{2020}} = \texttt{FFFF} - \texttt{2020} = \texttt{DFDF}
+$$
+
+Cek penerima: $\texttt{A3F1} + \texttt{7C2E} + \texttt{DFDF} = \texttt{1FFFE}$, wraparound jadi $\texttt{FFFE} + 1 = \texttt{FFFF}$. Semua 1, aman.
+
+## Jebakan Ujian
+
+- **Jangan lupa wraparound** sebelum dibalik. Lupa langkah ini salah satu kesalahan paling sering.
+- Checksum itu **deteksi**, bukan koreksi. Kalau error, segmen dibuang (atau diteruskan dengan peringatan).
+- Proteksinya lemah: kalau dua bit di posisi sama pada dua kata ketuker (satu 0→1, satu 1→0), jumlahnya tetap sama dan error **ga ketahuan**.
+- Field length UDP ngitung **header + data**, minimal 8.
+- UDP tetap punya checksum walau "ga andal". Ga andal artinya ga ada retransmisi, bukan ga ada deteksi error.
+- UDP ga punya congestion control, jadi bisa dipakai buat serangan **UDP flood**.

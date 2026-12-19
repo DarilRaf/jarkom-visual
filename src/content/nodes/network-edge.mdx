@@ -1,0 +1,63 @@
+---
+id: network-edge
+title: Network Edge & Media Fisik
+layer: physical
+order: 1
+weeks: [W01]
+exam: [UTS]
+summary: Pinggiran Internet tempat host berada, plus jalur akses dan media fisik yang nyambungin host ke router pertama.
+next: packet-switching
+related: [packet-switching, delay-loss, layering, datacenter]
+refs: ["Slide W01 (Introduction)", "Kurose & Ross 9e, Bab 1.1–1.2"]
+---
+
+## Why
+
+Internet itu *network of networks*. Biar ga pusing, kita belah jadi tiga bagian:
+
+- **Network edge**: host (laptop, HP, server) yang jalanin aplikasi. Host sering disebut *end system*.
+- **Access network**: jalur yang nyambungin host ke **edge router** pertama (Wi-Fi rumah, kabel fiber ISP, jaringan seluler).
+- **Network core**: jaring router yang saling terhubung (bahasannya di node Packet vs Circuit Switching).
+
+Semua paket yang kamu kirim pasti lewat access network dulu, jadi kecepatan dan karakter jalur ini sering jadi pembatas pertama.
+
+## How
+
+**Jenis access network** yang umum:
+
+| Jenis | Contoh | Catatan |
+|---|---|---|
+| Kabel (*cable*/HFC) | TV kabel + internet | Bandwidth **dibagi** satu lingkungan, pakai FDM |
+| DSL | Lewat kabel telepon | Jalur ke kantor pusat (*central office*) ga dibagi |
+| FTTH | Fiber sampai rumah | Cepat, makin umum |
+| Home network | Router + AP Wi-Fi + switch | Sering satu kotak dari ISP |
+| Wireless | WLAN (Wi-Fi, puluhan meter) vs *wide-area* 4G/5G (km) | |
+| Enterprise / data center | Switch Ethernet berlapis | Bandwidth besar, ke banyak server |
+
+**Media fisik** dibagi dua:
+
+- **Guided** (sinyal merambat di media padat): *twisted pair* (kabel LAN Cat5/Cat6), *coaxial*, **fiber optik** (pulsa cahaya, error rendah, kebal interferensi elektromagnetik).
+- **Unguided** (sinyal merambat bebas lewat udara): radio terestrial (Wi-Fi, seluler), satelit (delay propagasi besar, sekitar ratusan ms untuk satelit geostasioner).
+
+Host memecah data aplikasi jadi **paket** sepanjang $L$ bit, lalu mengirimnya ke access network dengan laju transmisi $R$ bit/detik (sering disebut *link capacity* atau *bandwidth*).
+
+## Rumus
+
+Waktu yang dibutuhkan host buat "nembak" satu paket ke link:
+
+$$
+d_{\text{trans}} = \frac{L}{R}
+$$
+
+Contoh: paket 1500 byte = 12.000 bit lewat link 100 Mbps:
+
+$$
+d_{\text{trans}} = \frac{12\,000}{100 \times 10^6} = 120\ \mu\text{s}
+$$
+
+## Jebakan Ujian
+
+- Satuan: **byte vs bit**. Kalikan 8 dulu sebelum dibagi $R$. Kilo/mega di laju transmisi pakai **pangkat 10** (1 Mbps = $10^6$ bps).
+- Akses *cable* itu **shared**: kalau banyak tetangga online bareng, kecepatan turun. DSL dedicated sampai *central office*.
+- Wi-Fi itu wireless **LAN** (jangkauan pendek), 4G/5G itu wireless **wide-area**. Jangan ketuker.
+- Fiber ga kena interferensi elektromagnetik, beda dengan kabel tembaga dan radio.

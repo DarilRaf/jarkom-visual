@@ -1,0 +1,57 @@
+---
+id: throughput
+title: Throughput & Bottleneck
+layer: physical
+order: 4
+weeks: [W01]
+exam: [UTS]
+summary: Laju data yang beneran sampai ke penerima, ditentukan oleh link paling lambat di jalur (bottleneck).
+prev: delay-loss
+next: layering
+related: [delay-loss, tcp-congestion, web-cache, video-cdn]
+refs: ["Slide W01 (Introduction: Throughput)", "Kurose & Ross 9e, Bab 1.4"]
+---
+
+## Why
+
+Delay ngomongin "berapa lama satu paket sampai", sedangkan **throughput** ngomongin "berapa bit per detik yang benar-benar diterima". Buat download file besar atau streaming video, throughput yang lebih penting. Pertanyaannya: kalau jalurnya terdiri dari banyak link dengan kecepatan beda-beda, mana yang menentukan?
+
+## How
+
+- **Throughput instan**: laju pada satu titik waktu.
+- **Throughput rata-rata**: total bit dibagi total waktu transfer.
+
+Bayangin air lewat pipa bersambung. Seberapa besar pun pipa lainnya, aliran dibatasi pipa **tersempit**. Link tersempit ini disebut **bottleneck link**.
+
+Di Internet nyata, link inti (*backbone*) biasanya sangat cepat tapi **dibagi** banyak koneksi. Kalau link dengan kapasitas $R$ dipakai adil oleh $N$ koneksi, tiap koneksi dapat sekitar $R/N$. Jadi bottleneck bisa ada di access network (sering) atau di link bersama yang terlalu ramai.
+
+## Rumus
+
+Jalur dua link (server $R_s$, client $R_c$):
+
+$$
+\text{throughput} = \min(R_s, R_c)
+$$
+
+Dengan link bersama berkapasitas $R$ yang dipakai $N$ koneksi:
+
+$$
+\text{throughput per koneksi} = \min\left(R_s,\; R_c,\; \frac{R}{N}\right)
+$$
+
+Contoh: $R_s$ = 50 Mbps, $R_c$ = 20 Mbps, backbone 300 Mbps dipakai 10 koneksi → $\min(50, 20, 30) = 20$ Mbps.
+
+Waktu transfer file $F$ bit:
+
+$$
+T = \frac{F}{\text{throughput}}
+$$
+
+File 40 MB = 320 Mbit → $320/20 = 16$ s (abaikan delay lainnya).
+
+## Jebakan Ujian
+
+- Throughput = **min**, bukan jumlah atau rata-rata dari semua link.
+- Kalau ada link bersama, **bagi dulu** kapasitasnya dengan jumlah koneksi sebelum diambil minimumnya.
+- MB (megabyte) vs Mbps (megabit per detik): kalikan 8.
+- Throughput tinggi ga berarti delay rendah. Link satelit bisa cepat tapi tetap delay-nya besar.

@@ -1,0 +1,62 @@
+---
+id: bgp
+title: BGP & Policy
+layer: network-control
+order: 6
+weeks: [W08]
+exam: [UAS]
+summary: Lem perekat Internet. AS saling iklan prefix lewat BGP, dan pilihan rute ditentukan kebijakan, bukan cuma jalur terpendek.
+prev: ospf
+next: sdn
+related: [routing, ospf, ip-forwarding, ip-addressing]
+sim: bgp-policy
+refs: ["Slide W08 (Network Layer: Control Plane)", "Kurose & Ross 9e, Bab 5.4"]
+---
+
+## Why
+
+BGP (*Border Gateway Protocol*) itu satu-satunya protokol routing antar AS di Internet. Tugasnya ngasih tiap AS cara buat:
+
+- **eBGP**: dapet info prefix yang bisa dijangkau dari AS tetangga.
+- **iBGP**: nyebarin info itu ke semua router di dalam AS-nya sendiri.
+- Nentuin rute "bagus" ke tiap prefix berdasarkan **jangkauan** dan **kebijakan**.
+
+Ini juga cara sebuah subnet bilang ke seluruh Internet, "aku ada di sini".
+
+## How
+
+**Sesi BGP.** Dua router BGP tukar pesan lewat koneksi **TCP** semi-permanen (port 179). Pesannya: OPEN, UPDATE (iklan rute baru atau tarik rute), KEEPALIVE, NOTIFICATION. BGP itu *path vector*: yang diiklankan bukan cuma jarak, tapi **seluruh jalur AS**.
+
+**Atribut iklan.** Rute = prefix + atribut. Dua atribut paling penting:
+
+- **AS-PATH**: daftar AS yang dilewati, mis. `AS3 AS2`. Kalau router lihat nomor AS-nya sendiri di situ, iklannya ditolak (cegah loop).
+- **NEXT-HOP**: IP router di AS berikutnya yang jadi pintu masuk jalur itu.
+
+**Alur contoh.** AS3 punya prefix X. Gateway 3a iklanin `AS3, X` ke 2c (eBGP). 2c sebar ke semua router AS2 (iBGP). Gateway 2a iklanin `AS2 AS3, X` ke 1c (eBGP), dan seterusnya.
+
+**Pemilihan rute** kalau ada beberapa rute ke prefix yang sama, cek berurutan:
+
+1. **Local preference** tertinggi (keputusan kebijakan)
+2. **AS-PATH** terpendek
+3. **NEXT-HOP terdekat** (*hot potato routing*)
+4. kriteria tambahan (mis. BGP identifier)
+
+**Hot potato.** Router milih gateway dengan biaya **intra-AS** terkecil buat keluar dari AS-nya, tanpa peduli biaya sisa jalur di luar. "Lempar paketnya keluar secepatnya kayak kentang panas."
+
+**Policy lewat iklan.** ISP cuma mau bawa trafik dari/ke **customer**-nya sendiri. Contoh: jaringan Y punya dua provider, B dan C (*dual-homed*). Y ga akan iklanin rute "ke C lewat aku" ke B, jadi Y ga jadi jalur transit B ke C. Begitu juga provider B ga akan iklanin rute ke C lewat dirinya ke provider A, karena B ga dapet bayaran dari A dan C.
+
+## Rumus
+
+Ga ada rumus hitung. Yang diingat itu urutan prioritas:
+
+$$
+\text{local pref} \succ \text{AS-PATH terpendek} \succ \text{NEXT-HOP terdekat} \succ \text{lainnya}
+$$
+
+## Jebakan Ujian
+
+- Prioritas **pertama** itu local preference (kebijakan), **bukan** AS-PATH terpendek.
+- eBGP itu **antar** AS, iBGP itu **di dalam** satu AS. iBGP bukan protokol intra-AS kayak OSPF; jalur fisik di dalam AS tetap dari OSPF.
+- BGP pakai **TCP**, OSPF langsung di atas **IP**.
+- Hot potato cuma lihat biaya intra-AS sampai gateway. Jalur total bisa jadi lebih jauh.
+- Kenapa intra-AS dan inter-AS dibedain: **kebijakan** (inter-AS butuh, intra-AS ga), **skala**, dan **performa** (intra-AS fokus performa, inter-AS kebijakan lebih utama).

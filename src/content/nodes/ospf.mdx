@@ -1,0 +1,59 @@
+---
+id: ospf
+title: OSPF & Routing Hierarkis
+layer: network-control
+order: 5
+weeks: [W08]
+exam: [UAS]
+summary: Internet dipecah jadi Autonomous System. Di dalam satu AS, OSPF pakai link state dan bisa dibagi lagi jadi area.
+prev: distance-vector
+next: bgp
+related: [link-state, bgp, routing]
+refs: ["Slide W08 (Network Layer: Control Plane)", "Kurose & Ross 9e, Bab 5.3"]
+---
+
+## Why
+
+Contoh Dijkstra di kelas cuma 5-6 router. Internet punya ratusan juta tujuan. Kalau semua router nyimpen semua tujuan dan nge-*flood* LSA ke seluruh dunia, tabel dan trafik kontrolnya meledak. Selain itu tiap ISP mau **ngatur jaringannya sendiri** (otonomi administratif).
+
+Solusinya **routing hierarkis**: router dikelompokkan jadi **Autonomous System** (AS, disebut juga *domain*).
+
+- **Intra-AS** (*intra-domain*): semua router dalam satu AS jalanin protokol yang sama. Contoh: OSPF, RIP, EIGRP.
+- **Inter-AS** (*inter-domain*): antar AS, pakai **BGP**. Router di pinggir AS disebut **gateway router**.
+
+Forwarding table router diisi gabungan keduanya: tujuan di dalam AS dari intra-AS, tujuan di luar dari inter-AS + intra-AS.
+
+## How
+
+**OSPF** (*Open Shortest Path First*) itu protokol link state yang terbuka (spesifikasinya publik):
+
+- Tiap router nge-*flood* LSA ke semua router di AS-nya. Pesan OSPF dibawa **langsung di atas IP**, bukan di atas TCP atau UDP.
+- Tiap router punya peta lengkap lalu jalanin **Dijkstra**.
+- Biaya link ditentuin admin (mis. berbanding terbalik dengan bandwidth).
+- Fitur: pesan bisa **diautentikasi**, boleh ada **beberapa jalur dengan biaya sama** (ECMP), dan bisa hierarkis.
+
+**OSPF hierarkis, dua tingkat:** *local area* dan *backbone*.
+
+| Peran | Tugas |
+|---|---|
+| Router internal area | flood LSA cuma di area-nya, tahu detail area sendiri |
+| *Area border router* | ngerangkum jarak ke tujuan di area-nya, iklanin ke backbone |
+| *Backbone router* | jalanin OSPF di dalam backbone |
+| *Boundary router* | nyambung ke AS lain (lewat BGP) |
+
+Router di satu area cuma tahu **arah** ke tujuan di area lain (lewat area border router), bukan detailnya. Jadi flooding dan peta tiap router jauh lebih kecil.
+
+## Rumus
+
+Ga ada rumus baru. OSPF = flooding LSA + Dijkstra:
+
+$$
+D(v) = \min\big(D(v),\; D(w) + c(w, v)\big)
+$$
+
+## Jebakan Ujian
+
+- OSPF itu **intra-AS** dan **link state**. RIP itu intra-AS tapi **distance vector**. BGP itu **inter-AS**, *path vector*.
+- Pesan OSPF jalan **langsung di atas IP**, bukan pakai UDP. (RIP pakai UDP, BGP pakai TCP.)
+- Di OSPF hierarkis, LSA cuma di-*flood* **di dalam area**, bukan ke seluruh AS.
+- Alasan OSPF ga dipakai antar AS: ga skalabel (harus tahu topologi semua orang) dan ga bisa ngatur **kebijakan** antar ISP.

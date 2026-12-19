@@ -1,0 +1,66 @@
+---
+id: mpls
+title: MPLS
+layer: link
+order: 7
+weeks: [W11]
+exam: [UAS]
+summary: Router nerusin paket berdasarkan label pendek yang panjangnya tetap, bukan longest prefix match. Bonusnya, jalur bisa diatur di luar jalur terpendek.
+prev: vlan
+next: datacenter
+related: [ip-forwarding, ospf, sdn, vlan]
+refs: ["Slide W11 (MPLS, Data Center, Day in the Life)", "Kurose & Ross 9e, Bab 6.5"]
+---
+
+## Why
+
+Forwarding IP biasa butuh **longest prefix match** di tiap router, dan jalurnya selalu ditentukan oleh **tujuan** saja (hasil routing terpendek). ISP sering pengen lebih: lookup yang lebih cepat, dan kebebasan nyebar trafik ke jalur yang berbeda walau tujuannya sama (*traffic engineering*).
+
+**MPLS** (*Multiprotocol Label Switching*) minjem ide *virtual circuit*: paket dikasih **label** dengan panjang tetap, dan router cukup lihat label itu.
+
+## How
+
+**Header MPLS** diselipin di antara header Ethernet dan header IP (IP-nya tetap utuh, alamat IP ga hilang):
+
+| field | ukuran |
+|---|---|
+| label | 20 bit |
+| Exp (kelas layanan) | 3 bit |
+| S (akhir tumpukan label) | 1 bit |
+| TTL | 8 bit |
+
+Router yang ngerti MPLS disebut **label-switched router**. Tiap router punya **tabel forwarding MPLS** sendiri (terpisah dari tabel IP) dengan kolom: label masuk, label keluar, tujuan, interface keluar. Tiap hop: baca label masuk → ganti jadi label keluar → kirim ke interface. Router ga perlu buka header IP sama sekali.
+
+Contoh buatan: tujuan `Z`, jalur R1 → R2 → R3.
+
+| router | label masuk | label keluar | interface |
+|---|---|---|---|
+| R1 (masuk MPLS) | – | 14 | 1 |
+| R2 | 14 | 7 | 0 |
+| R3 (keluar MPLS) | 7 | – | 2 |
+
+**Kenapa fleksibel:**
+
+- **Traffic engineering:** router pinggir (*entry router*) bisa kirim dua aliran ke tujuan yang sama lewat jalur beda, mis. berdasarkan sumber. IP biasa ga bisa, karena IP cuma lihat tujuan.
+- **Pemulihan cepat:** jalur cadangan bisa disiapin dulu, jadi kalau link putus tinggal pindah label.
+
+**Signaling:** info topologi didapat dari *flooding* link state (OSPF/IS-IS yang diperluas), lalu entry router pakai **RSVP-TE** buat masang entri tabel MPLS di router-router berikutnya.
+
+## Rumus
+
+Ga ada rumus hitungan. Pola tiap hop:
+
+$$
+(\text{label}_{in}) \xrightarrow{\text{tabel MPLS}} (\text{label}_{out},\ \text{interface}_{out})
+$$
+
+Overhead per paket: $32$ bit = **4 byte** per label.
+
+## Jebakan Ujian
+
+- Label MPLS **ganti di tiap hop**, mirip VC number. Nilainya cuma bermakna lokal antara dua router.
+- Paket MPLS **masih bawa header IP**. MPLS nambah header, ga nggantiin IP.
+- Keputusan MPLS **boleh beda** dari hasil routing IP (bisa pakai sumber juga). Itu justru keunggulannya.
+- Tabel MPLS **terpisah** dari forwarding table IP.
+- MPLS sering ditaruh di "layer 2,5": dibahas di bab link layer sebagai *link virtualization*, tapi tetap dipakai buat nganter datagram IP.
+- MPLS itu bentuk awal *generalized forwarding* (lihat SDN), lebih dulu sekitar 10 tahun.

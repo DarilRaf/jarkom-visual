@@ -1,0 +1,60 @@
+---
+id: tcp-congestion
+title: TCP Congestion Control (Tahoe/Reno)
+layer: transport
+order: 10
+weeks: [W04]
+exam: [UTS]
+summary: Pengirim TCP nebak kapasitas jaringan sendiri. cwnd naik eksponensial (slow start), lalu linear (AIMD), dan dipotong tiap ada tanda loss.
+prev: tcp-reliable
+next: router-architecture
+related: [tcp-reliable, tcp-handshake, router-architecture, quic]
+refs: ["Slide W04 (Transport Layer, Socket, UDP & TCP)", "Kurose & Ross 9e, Bab 3.7"]
+---
+
+## Why
+
+Kalau semua pengirim ngebut, buffer router penuh, paket dibuang, lalu dikirim ulang, dan jaringan makin macet (*congestion collapse*). TCP ga dapat info langsung dari router, jadi dia **nebak dari gejala**: segmen hilang (timeout atau 3 duplicate ACK) dianggap tanda macet. Laju kirim diatur lewat **congestion window** (`cwnd`).
+
+## How
+
+**Slow start.** Mulai `cwnd = 1 MSS`, naik **1 MSS tiap ACK**, jadi efeknya **dobel tiap RTT**. Berhenti kalau `cwnd` nyampe `ssthresh`.
+
+**Congestion avoidance.** Setelah `cwnd ≥ ssthresh`, naik **1 MSS tiap RTT** (linear). Ini bagian *additive increase* dari **AIMD**.
+
+**Reaksi terhadap loss:**
+
+| Kejadian | TCP Tahoe | TCP Reno |
+|---|---|---|
+| 3 duplicate ACK | `ssthresh = cwnd/2`, `cwnd = 1`, slow start lagi | `ssthresh = cwnd/2`, `cwnd = ssthresh + 3` (fast recovery), lalu linear |
+| Timeout | `ssthresh = cwnd/2`, `cwnd = 1` | sama: `cwnd = 1`, slow start |
+
+Timeout dianggap lebih parah (ga ada segmen yang lewat sama sekali), makanya dua-duanya balik ke 1.
+
+**Contoh trace** per RTT, awal `cwnd = 1`, `ssthresh = 8`, terjadi 3 duplicate ACK di akhir RTT ke-6:
+
+| RTT | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Tahoe | 1 | 2 | 4 | 8 | 9 | 10 | 1 | 2 | 4 | 5 | 6 |
+| Reno | 1 | 2 | 4 | 8 | 9 | 10 | 8 | 9 | 10 | 11 | 12 |
+
+Setelah loss, `ssthresh = 10/2 = 5`. Tahoe slow start lagi tapi dipotong di 5 (bukan lompat ke 8), lalu linear. Reno mulai dari $5 + 3 = 8$ lalu linear.
+
+## Rumus
+
+$$
+\text{throughput rata-rata} \approx \frac{3}{4} \cdot \frac{W}{\text{RTT}}
+$$
+
+dengan $W$ = ukuran window saat loss (pola gigi gergaji AIMD naik-turun antara $W/2$ dan $W$). Waktu slow start dari 1 ke $W$: sekitar $\log_2 W$ RTT.
+
+**Fairness**: $K$ koneksi TCP yang lewat bottleneck berkapasitas $R$ cenderung dapat masing-masing $R/K$, karena AIMD bikin selisih laju mereka mengecil tiap kali loss.
+
+## Jebakan Ujian
+
+- Pas slow start, `cwnd` **ga boleh lompat lewat** `ssthresh`. Kalau dobelnya bakal 8 tapi `ssthresh = 5`, tulis 5, lalu lanjut +1.
+- Konvensi Reno beda-beda: ada soal yang pakai `cwnd = ssthresh` (tanpa +3). Baca petunjuk soal, dan tulis asumsinya.
+- `ssthresh` diset dari **cwnd saat loss**, bukan dari ssthresh lama.
+- Setelah **timeout**, Reno juga balik ke 1. Yang beda dari Tahoe cuma reaksi ke 3 duplicate ACK.
+- Fairness bisa "dicurangi": aplikasi yang buka banyak koneksi TCP paralel dapat bagian lebih besar, dan UDP ga ikut aturan ini sama sekali.
+- Ukuran jendela efektif pengirim $= \min(\text{cwnd}, \text{rwnd})$.

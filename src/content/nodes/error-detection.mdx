@@ -1,0 +1,63 @@
+---
+id: error-detection
+title: Deteksi Error (Parity, Checksum, CRC)
+layer: link
+order: 5
+weeks: [W10]
+exam: [UAS]
+summary: Sinyal bisa rusak di kabel atau udara. Link layer nempelin bit tambahan biar penerima tahu frame-nya korup, paling kuat pakai CRC.
+prev: net-management
+next: multiple-access
+related: [ethernet, udp, multiple-access]
+sim: crc
+refs: ["Slide W10 (Link Layer)", "Kurose & Ross 9e, Bab 6.2"]
+---
+
+## Why
+
+Bit yang dikirim lewat media fisik bisa kebalik gara-gara *noise* atau redaman sinyal. Kalau frame rusak diteruskan ke atas, IP dan TCP bakal kerja pakai data sampah. Jadi tiap frame dikasih bit pengecek **EDC** (*error detection and correction bits*). Penerima ngitung ulang, kalau ga cocok frame-nya **di-drop** (Ethernet) atau dikoreksi.
+
+Ga ada skema yang 100% sempurna. Makin banyak bit EDC, makin kecil peluang error lolos tanpa ketahuan.
+
+## How
+
+**Parity 1 bit.** Tambah satu bit biar jumlah bit 1 genap (*even parity*). Bisa nangkep error berjumlah **ganjil**, tapi kalau dua bit kebalik, lolos.
+
+**Parity 2 dimensi.** Data disusun jadi matriks, tiap baris dan tiap kolom dikasih parity. Kalau satu bit kebalik, parity baris **dan** kolomnya sama-sama salah, jadi posisinya ketahuan dan bisa **dikoreksi** tanpa kirim ulang.
+
+**Checksum.** Jumlahin data per 16 bit lalu ambil *one's complement*. Murah dihitung di software, makanya dipakai di layer atas (UDP, TCP, header IP). Tapi lemah, misal dua kata yang ketuker posisi ga ketahuan.
+
+**CRC (*cyclic redundancy check*).** Dipakai di hardware NIC (Ethernet pakai CRC-32). Pengirim dan penerima sepakat generator $G$ sepanjang $r+1$ bit. Pengirim nyari $r$ bit $R$ sehingga gabungan $D$ dan $R$ habis dibagi $G$ (aritmetika modulo 2, alias XOR tanpa *carry* dan *borrow*). Penerima bagi frame yang diterima dengan $G$: sisa nol berarti aman, sisa bukan nol berarti error.
+
+Contoh buatan sendiri: $D = 110101$, $G = 1011$ ($r = 3$). Tambah tiga nol jadi `110101000`, lalu bagi XOR:
+
+| langkah | hasil |
+|---|---|
+| XOR 1011 di posisi 0 | `011001000` |
+| XOR 1011 di posisi 1 | `001111000` |
+| XOR 1011 di posisi 2 | `000100000` |
+| XOR 1011 di posisi 3 | `000001100` |
+| XOR 1011 di posisi 5 | `000000111` |
+
+Sisanya $R = 111$, jadi yang dikirim `110101111`. Kalau penerima dapet `110111111` (bit ke-5 kebalik), sisa pembagiannya `110`, bukan nol, jadi ketahuan.
+
+## Rumus
+
+$$
+R = \text{sisa}\left(\frac{D \cdot 2^r}{G}\right) \quad \text{(pembagian modulo 2 / XOR)}
+$$
+
+$$
+\langle D, R \rangle = D \cdot 2^r \oplus R \quad\Rightarrow\quad \langle D, R \rangle \bmod G = 0
+$$
+
+CRC dengan $G$ sepanjang $r+1$ bit pasti bisa deteksi semua *burst error* yang panjangnya kurang dari $r+1$ bit.
+
+## Jebakan Ujian
+
+- Panjang $R$ itu $r$ bit, yaitu **satu kurang dari panjang** $G$. Nol yang ditambahin di belakang $D$ juga $r$ buah.
+- Pembagian CRC pakai **XOR**, bukan pengurangan biasa. Ga ada pinjam-meminjam.
+- Kalau sisa akhirnya lebih pendek dari $r$ bit, tetap tulis lengkap dengan nol di depan (mis. `011`, bukan `11`).
+- Parity 1D cuma deteksi, ga bisa koreksi. Parity **2D** bisa koreksi **satu** bit error.
+- Ethernet cuma **mendeteksi** lalu drop frame, ga minta kirim ulang. Pemulihan data diserahin ke TCP.
+- Checksum itu milik transport/network layer, CRC milik link layer. Jangan ketuker.

@@ -138,11 +138,14 @@ export function SidePanel({ nodeId, basePath = '/layers', mode = 'overlay' }: Pr
 
         <h2 id="alur" className="mt-8 mb-3 scroll-mt-4 border-b border-slate-700 pb-1 text-lg font-semibold text-amber-300">
           Sebelum & Sesudah
+          <span className="ml-2 text-xs font-normal text-slate-500">
+            {meta.journey !== undefined ? 'alur Day in the Life' : 'urutan baca bab'}
+          </span>
         </h2>
         <div className="flex flex-wrap items-center gap-2">
-          {meta.prev ? <NodeChip id={meta.prev} base={basePath} label="←" /> : <span className="text-sm text-slate-500">(awal alur)</span>}
+          {meta.prev ? <NodeChip id={meta.prev} base={basePath} label="←" /> : <span className="text-sm text-slate-500">(awal)</span>}
           <span className="text-slate-600">·</span>
-          {meta.next ? <NodeChip id={meta.next} base={basePath} label="→" /> : <span className="text-sm text-slate-500">(akhir alur)</span>}
+          {meta.next ? <NodeChip id={meta.next} base={basePath} label="→" /> : <span className="text-sm text-slate-500">(akhir)</span>}
         </div>
         {meta.related && meta.related.length > 0 && (
           <>

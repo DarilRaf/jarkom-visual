@@ -1,0 +1,68 @@
+---
+id: delay-loss
+title: Delay & Packet Loss
+layer: physical
+order: 3
+weeks: [W01]
+exam: [UTS]
+summary: Tiap hop nambah empat jenis delay (proses, antri, transmisi, propagasi). Kalau buffer penuh, paket hilang.
+prev: packet-switching
+next: throughput
+related: [packet-switching, throughput, icmp, router-architecture]
+refs: ["Slide W01 (Introduction: Delay, Loss, Throughput)", "Kurose & Ross 9e, Bab 1.4"]
+---
+
+## Why
+
+Kenapa ping ke server luar negeri lebih lama dari ke server lokal? Kenapa video call nge-*lag* pas jaringan rame? Jawabannya selalu kembali ke empat sumber delay di tiap router, plus kemungkinan paket dibuang saat antrian penuh. Ini dasar buat hampir semua hitungan performa di bab-bab berikutnya.
+
+## How
+
+Di **setiap node** yang dilewati, paket kena empat delay:
+
+| Delay | Penyebab | Besarnya tergantung |
+|---|---|---|
+| $d_{\text{proc}}$ (*processing*) | cek error bit, baca header, tentukan port keluar | biasanya mikrodetik |
+| $d_{\text{queue}}$ (*queueing*) | nunggu giliran di buffer port keluar | tingkat kemacetan |
+| $d_{\text{trans}}$ (*transmission*) | waktu "mendorong" semua bit ke link | panjang paket dan laju link |
+| $d_{\text{prop}}$ (*propagation*) | waktu satu bit merambat dari ujung ke ujung link | panjang fisik link dan kecepatan sinyal |
+
+Analogi gampangnya: rombongan mobil lewat gerbang tol. Waktu gerbang melayani semua mobil satu per satu = transmisi. Waktu mobil menempuh jalan ke gerbang berikutnya = propagasi.
+
+**Packet loss** terjadi kalau buffer port keluar sudah penuh. Paket yang datang di-*drop*, lalu mungkin dikirim ulang oleh lapisan atas (TCP) atau dibiarkan hilang (UDP).
+
+Delay nyata bisa diukur pakai **traceroute**, yang mengirim probe dengan TTL bertambah dan mencatat waktu balasan dari tiap router.
+
+## Rumus
+
+$$
+d_{\text{nodal}} = d_{\text{proc}} + d_{\text{queue}} + d_{\text{trans}} + d_{\text{prop}}
+\qquad d_{\text{trans}} = \frac{L}{R}
+\qquad d_{\text{prop}} = \frac{d}{s}
+$$
+
+dengan $d$ panjang link dan $s$ kecepatan rambat (sekitar $2 \times 10^8$ m/s di kabel).
+
+Contoh: $L$ = 1000 byte = 8000 bit, $R$ = 2 Mbps, link 600 km:
+
+$$
+d_{\text{trans}} = \frac{8000}{2 \times 10^6} = 4\text{ ms}, \qquad
+d_{\text{prop}} = \frac{6 \times 10^5}{2 \times 10^8} = 3\text{ ms}
+$$
+
+**Traffic intensity** ($a$ = laju kedatangan paket per detik):
+
+$$
+\rho = \frac{L \cdot a}{R}
+$$
+
+- $\rho \approx 0$: delay antri kecil.
+- $\rho \to 1$: delay antri melonjak.
+- $\rho > 1$: paket datang lebih cepat dari yang bisa dilayani, delay tak terhingga (dan loss).
+
+## Jebakan Ujian
+
+- $d_{\text{trans}}$ **ga ada hubungannya** dengan panjang link. $d_{\text{prop}}$ **ga ada hubungannya** dengan ukuran paket. Soal suka nuker dua ini.
+- Delay antri naik tajam (bukan linear) saat $\rho$ mendekati 1. Desain sistem harus jaga $\rho$ di bawah 1.
+- Jangan lupa ubah km → m dan byte → bit.
+- Delay end-to-end = jumlah $d_{\text{nodal}}$ di **semua** hop.

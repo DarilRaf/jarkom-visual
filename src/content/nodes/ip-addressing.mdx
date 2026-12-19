@@ -1,0 +1,66 @@
+---
+id: ip-addressing
+title: IP Addressing, CIDR & VLSM
+layer: network-data
+order: 2
+weeks: [W06, W07]
+exam: [UTS]
+summary: Alamat IPv4 dibagi jadi bagian network (prefix) dan host. CIDR dan VLSM bikin tiap subnet dapat ukuran yang pas, dan prefix yang rapi bisa diringkas jadi satu rute.
+prev: ipv4-datagram
+next: dhcp
+related: [dhcp, nat, ip-forwarding, ipv6, vlan]
+refs: ["Slide W06 (Intro to Network Layer, IPv4 & IPv6)", "Slide W07 (IP Addressing, DHCP & NAT)", "Kurose & Ross 9e, Bab 4.3"]
+---
+
+## Why
+
+Alamat IP itu milik **interface**, bukan host (router punya banyak). Kalau tiap alamat harus dicatat satu-satu, forwarding table bakal miliaran baris. Jadi alamat dibuat **hirarkis**: beberapa bit depan nunjukin jaringan (*subnet*), sisanya nunjukin host. Router cukup simpan prefix.
+
+## How
+
+**CIDR**: notasi `a.b.c.d/x`, dengan `x` = jumlah bit prefix. Contoh `192.168.10.64/26` → mask `255.255.255.192`, alamat `192.168.10.64` sampai `192.168.10.127`.
+
+**Subnet** = sekumpulan interface yang bisa saling kirim **tanpa lewat router**. Di tiap subnet, alamat pertama jadi **network address** dan alamat terakhir jadi **broadcast**, jadi ga bisa dikasih ke host.
+
+**IP privat** (ga dirutekan di Internet, butuh NAT): `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`.
+
+**VLSM** (*Variable Length Subnet Mask*): subnet ga harus sama besar. Langkahnya:
+
+1. Urutin kebutuhan host dari yang **terbesar**.
+2. Tiap kebutuhan, cari prefix terkecil yang cukup: $2^{32-x} - 2 \ge$ jumlah host.
+3. Alokasikan berurutan dari awal blok. Karena yang besar duluan, tiap subnet otomatis jatuh di **batas kelipatan ukurannya**.
+
+Contoh blok `172.20.8.0/22` (1024 alamat):
+
+| Subnet | Butuh | Prefix (host maks) | Alokasi |
+|---|---|---|---|
+| A | 300 host | /23 (510) | `172.20.8.0/23` |
+| B | 100 host | /25 (126) | `172.20.10.0/25` |
+| C | 50 host | /26 (62) | `172.20.10.128/26` |
+| D | 20 host | /27 (30) | `172.20.10.192/27` |
+| Link router | 2 host | /30 (2) | `172.20.10.224/30` |
+
+Sisanya `172.20.10.228` sampai `172.20.11.255` masih bebas.
+
+**Route aggregation**: ISP yang megang `10.4.0.0/24` sampai `10.4.3.0/24` cukup ngiklanin satu rute `10.4.0.0/22`. Kalau salah satu pelanggan pindah ISP dan bawa prefixnya, ISP baru ngiklanin prefix yang **lebih spesifik**, dan longest prefix match bikin rute itu yang menang.
+
+## Rumus
+
+$$
+\text{jumlah alamat} = 2^{32 - x}, \qquad \text{host terpakai} = 2^{32 - x} - 2
+$$
+
+$$
+\text{jumlah subnet dari pinjam } n \text{ bit} = 2^{n}
+$$
+
+Nilai oktet mask: /25 = 128, /26 = 192, /27 = 224, /28 = 240, /29 = 248, /30 = 252.
+
+## Jebakan Ujian
+
+- Jangan lupa **minus 2** (network dan broadcast). 30 host butuh /27, bukan /28 (cuma 14 host).
+- Kalau soal bilang host **termasuk** gateway router, hitung gateway sebagai satu host.
+- Alokasi VLSM yang ga mulai dari yang terbesar bisa bikin blok **ga sejajar** dan tumpang tindih.
+- Link point-to-point antar router butuh /30 (2 host), sering kelupaan dihitung.
+- Network address sebuah alamat = alamat **AND** mask. Contoh `192.168.10.77/26` ada di subnet `192.168.10.64`.
+- `/31` dan `/32` itu kasus khusus; di soal biasa yang dipakai minimal /30.

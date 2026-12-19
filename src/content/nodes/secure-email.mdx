@@ -1,0 +1,48 @@
+---
+id: secure-email
+title: Secure E-mail
+layer: security
+order: 8
+weeks: [W12]
+exam: [UAS]
+summary: E-mail aman menggabungkan semuanya. Kunci sesi buat kerahasiaan, kunci publik penerima buat ngirim kunci sesi, tanda tangan buat integritas.
+prev: network-attacks
+next: tls
+related: [symmetric-crypto, rsa, integrity-signature, tls]
+refs: ["Slide W12 (Security, bagian Securing e-mail)", "Kurose & Ross 9e, Bab 8.5"]
+---
+
+## Why
+
+E-mail itu kirim sekali jalan: Bob mungkin lagi offline, jadi ga ada handshake buat sepakat kunci kayak TLS. Semua yang dibutuhkan Bob harus **ikut dalam satu pesan**. Ini contoh bagus gimana kripto simetris, kunci publik, hash, dan tanda tangan dipakai bareng.
+
+## How
+
+**1. Cuma kerahasiaan.** Alice:
+1. bikin kunci simetris acak baru $K_S$,
+2. enkripsi pesan: $K_S(m)$ (simetris, karena cepat),
+3. enkripsi $K_S$ pakai kunci publik Bob: $K_B^+(K_S)$,
+4. kirim keduanya.
+
+Bob buka $K_S$ pakai $K_B^-$, lalu buka $m$ pakai $K_S$.
+
+**2. Cuma integritas + autentikasi.** Alice kirim $m$ polos plus tanda tangan $K_A^-(H(m))$. Bob hitung $H(m)$ sendiri dan bandingkan dengan $K_A^+$ atas tanda tangan.
+
+**3. Semuanya sekaligus.** Alice pertama tanda tangan (langkah 2), lalu seluruh paket $m$ + tanda tangan dibungkus pakai langkah 1. Alice memakai **tiga kunci**: $K_A^-$ (privat sendiri), $K_S$ (baru), $K_B^+$ (publik Bob).
+
+Bob melakukan kebalikannya: $K_B^-$ buat ambil $K_S$, $K_S$ buat buka paket, $K_A^+$ buat cek tanda tangan.
+
+## Rumus
+
+Yang dikirim Alice di skenario lengkap:
+
+$$
+K_S\Big(m,\; K_A^-\big(H(m)\big)\Big) \;\;+\;\; K_B^+(K_S)
+$$
+
+## Jebakan Ujian
+
+- Alice pakai **tiga** kunci: privat dirinya, publik Bob, dan sesi baru. Bob juga pakai tiga: privat dirinya, sesi (hasil dekripsi), dan publik Alice.
+- Pesan dienkripsi pakai **$K_S$**, bukan langsung $K_B^+$, demi efisiensi.
+- Skenario 2 (tanda tangan saja) **tidak** ngasih kerahasiaan, pesan masih polos.
+- Kunci publik Alice dan Bob tetap harus didapat lewat **sertifikat CA**, kalau ngga rawan MITM.

@@ -1,0 +1,61 @@
+---
+id: rsa
+title: Kriptografi Kunci Publik (RSA)
+layer: security
+order: 2
+weeks: [W12]
+exam: [UAS]
+summary: Tiap orang punya pasangan kunci publik dan privat. Yang dikunci pakai satu, cuma bisa dibuka pakai pasangannya.
+prev: symmetric-crypto
+next: authentication
+related: [symmetric-crypto, integrity-signature, tls, secure-email]
+sim: rsa
+refs: ["Slide W12 (Security, bagian Public Key Cryptography & Shared Key Agreement)", "Kurose & Ross 9e, Bab 8.2"]
+---
+
+## Why
+
+Kunci simetris punya masalah ayam-telur: buat ngirim kunci secara rahasia, butuh kunci rahasia dulu. Kriptografi **kunci publik** nyelesaiin ini: Bob nyebar **kunci publik** $K_B^+$ ke siapa saja, dan nyimpen **kunci privat** $K_B^-$ sendiri. Siapa pun bisa ngunci pesan buat Bob, tapi cuma Bob yang bisa buka.
+
+Syaratnya: $K_B^-(K_B^+(m)) = m$, dan dari $K_B^+$ ga mungkin (secara komputasi) nebak $K_B^-$.
+
+## How
+
+**Bikin pasangan kunci RSA:**
+1. Pilih dua bilangan prima besar $p$ dan $q$.
+2. Hitung $n = pq$ dan $z = (p-1)(q-1)$.
+3. Pilih $e$ yang lebih kecil dari $n$ dan relatif prima dengan $z$ (FPB-nya 1).
+4. Cari $d$ sehingga $ed \bmod z = 1$.
+5. Kunci publik $K_B^+ = (n, e)$, kunci privat $K_B^- = (n, d)$.
+
+**Contoh angka kecil:** $p = 5$, $q = 11$ → $n = 55$, $z = 40$. Ambil $e = 3$, maka $d = 27$ karena $3 \cdot 27 = 81$ dan $81 \bmod 40 = 1$.
+- Enkripsi $m = 8$: $c = 8^3 \bmod 55 = 512 \bmod 55 = 17$.
+- Dekripsi: $17^{27} \bmod 55 = 8$. Balik lagi.
+
+Trik hitung pangkat besar: pecah pangkatnya dan mod di tiap langkah, karena $(ab) \bmod n = \big[(a \bmod n)(b \bmod n)\big] \bmod n$.
+
+**Kenapa aman:** buat dapet $d$ dari $(n, e)$, Trudy harus tahu $z$, artinya harus memfaktorkan $n$ jadi $p \cdot q$. Untuk $n$ ribuan bit, ini belum bisa dilakukan dalam waktu wajar.
+
+**Diffie-Hellman** (algoritma lain, khusus buat sepakat kunci): publik prima $p$ dan $g$. Alice pilih rahasia $S_A$, Bob $S_B$. Contoh $p = 11$, $g = 2$, $S_A = 4$, $S_B = 7$: $K_A^+ = 2^4 \bmod 11 = 5$, $K_B^+ = 2^7 \bmod 11 = 7$. Alice hitung $7^4 \bmod 11 = 3$, Bob hitung $5^7 \bmod 11 = 3$. Rahasia bersama 3 tanpa pernah dikirim.
+
+## Rumus
+
+$$
+c = m^e \bmod n, \qquad m = c^d \bmod n \qquad (\text{syarat } m \text{ lebih kecil dari } n)
+$$
+
+Sifat penting, urutan kunci boleh dibalik (dasar tanda tangan digital):
+
+$$
+K_B^-\big(K_B^+(m)\big) = m = K_B^+\big(K_B^-(m)\big)
+$$
+
+Diffie-Hellman: $(K_B^+)^{S_A} \bmod p = (K_A^+)^{S_B} \bmod p = g^{S_A S_B} \bmod p$.
+
+## Jebakan Ujian
+
+- **Enkripsi pakai kunci publik penerima** ($K_B^+$). Kalau pakai kunci privat sendiri, itu tanda tangan, bukan kerahasiaan.
+- Kunci publik = $(n, e)$, kunci privat = $(n, d)$. Keduanya bawa $n$.
+- Cek $d$ itu valid: $ed \bmod z = 1$, pakai $z = (p-1)(q-1)$, **bukan** $n$.
+- Kalau soal bilang huruf dikodekan, perhatikan konvensinya: kode ASCII atau urutan huruf (A=1) ngasih ciphertext yang beda.
+- RSA **lambat**, jadi di praktik dipakai buat ngirim **kunci sesi** $K_S$, data tetap dienkripsi simetris.

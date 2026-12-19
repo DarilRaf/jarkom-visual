@@ -1,0 +1,52 @@
+---
+id: authentication
+title: Autentikasi (ap1.0 – ap5.0)
+layer: security
+order: 3
+weeks: [W12]
+exam: [UAS]
+summary: Gimana Bob yakin lawan bicaranya beneran Alice? Lima versi protokol, tiap versi nambal celah versi sebelumnya, sampai butuh nonce dan sertifikat.
+prev: rsa
+next: integrity-signature
+related: [rsa, integrity-signature, tls, network-attacks]
+refs: ["Slide W12 (Security, bagian Authentication)", "Kurose & Ross 9e, Bab 8.4"]
+---
+
+## Why
+
+Lewat jaringan, Bob ga bisa lihat wajah Alice. Yang dia terima cuma bit. Jadi butuh protokol supaya Alice bisa **membuktikan identitasnya**, dan Trudy ga bisa niru. Cara paling gampang belajarnya: lihat versi yang naif dulu, cari cara Trudy membobolnya, lalu tambal.
+
+## How
+
+| Versi | Alice ngapain | Cara Trudy bobol |
+|---|---|---|
+| ap1.0 | bilang "aku Alice" | tinggal ngaku jadi Alice |
+| ap2.0 | + pakai IP sumber Alice | *IP spoofing*, IP sumber bisa dipalsukan |
+| ap3.0 | + kirim password | rekam paketnya, kirim ulang (*playback / replay*) |
+| ap3.1 | + password dienkripsi | *replay* tetap jalan, Trudy ga perlu tahu isinya |
+| ap4.0 | Bob kirim **nonce** $R$, Alice balas $K_{A\text{-}B}(R)$ | aman dari replay, tapi butuh kunci simetris bersama dulu |
+| ap5.0 | Bob kirim $R$, Alice balas $K_A^-(R)$, Bob minta $K_A^+$ lalu cek | **man-in-the-middle** |
+
+**Nonce** = angka yang dipakai **sekali seumur hidup**. Karena tiap sesi $R$-nya baru, rekaman jawaban lama ga berguna. Jawaban yang benar membuktikan Alice **lagi hidup** (*live*) sekarang, bukan rekaman.
+
+**Celah ap5.0.** Trudy berdiri di tengah. Saat Bob minta kunci publik Alice, Trudy kasih kunci publik **miliknya**, lalu dia menandatangani nonce pakai kunci privatnya sendiri. Bob mengira itu Alice. Trudy juga bisa ngelakuin hal yang sama ke Alice, lalu meneruskan semua pesan sambil membacanya. Alice dan Bob ga sadar apa-apa.
+
+**Tambalannya:** kunci publik harus **disertifikasi CA**, jadi Bob bisa cek bahwa $K_A^+$ beneran punya Alice (lihat node Hash, Digital Signature & CA).
+
+## Rumus
+
+Verifikasi ap5.0 di sisi Bob:
+
+$$
+K_A^+\big(K_A^-(R)\big) = R \;\Rightarrow\; \text{yang jawab pegang } K_A^-
+$$
+
+Masalahnya, persamaan ini cuma membuktikan penjawab pegang pasangan dari $K_A^+$ yang **dia terima**, belum tentu punya Alice.
+
+## Jebakan Ujian
+
+- Mengenkripsi password (ap3.1) **tidak** mencegah replay. Yang mencegah replay itu **nonce**.
+- ap4.0 pakai kunci **simetris**, ap5.0 pakai kunci **publik**. Keduanya pakai nonce.
+- ap2.0 gagal karena *IP spoofing*, jadi IP sumber **bukan** bukti identitas.
+- Kelemahan ap5.0 = **man-in-the-middle**, solusinya **CA / sertifikat**.
+- Konsep yang sama (nonce + sertifikat) muncul lagi di handshake TLS.

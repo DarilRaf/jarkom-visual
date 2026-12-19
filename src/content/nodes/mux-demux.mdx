@@ -1,0 +1,56 @@
+---
+id: mux-demux
+title: Multiplexing & Demultiplexing
+layer: transport
+order: 4
+weeks: [W03, W04]
+exam: [UTS]
+summary: Satu host punya banyak proses jaringan. Transport layer nyatuin data mereka ke IP (mux) dan ngembaliin segmen ke socket yang tepat (demux) pakai nomor port.
+prev: video-cdn
+next: socket-programming
+related: [socket-programming, udp, tcp-handshake, nat]
+refs: ["Slide W03 (Video Streaming, CDN & UDP)", "Slide W04 (Transport Layer, Socket, UDP & TCP)", "Kurose & Ross 9e, Bab 3.2"]
+---
+
+## Why
+
+Network layer cuma bisa nganterin paket sampai **host** (pakai IP). Padahal di laptop yang sama lagi jalan browser, Spotify, Discord, dan klien game. Harus ada yang nentuin segmen yang datang ini punya **proses** yang mana. Itu tugas transport layer:
+
+- **Multiplexing** (di pengirim): ngumpulin data dari banyak socket, kasih header transport (yang isinya port), lalu turunin ke IP.
+- **Demultiplexing** (di penerima): baca header, lalu kirim isi segmen ke **socket** yang tepat.
+
+## How
+
+Tiap segmen bawa **port sumber** dan **port tujuan** (masing-masing 16 bit). Port 0 sampai 1023 itu *well-known* (80 HTTP, 443 HTTPS, 53 DNS).
+
+**UDP (connectionless).** Socket UDP dikenali cuma dari **2-tuple**: `(IP tujuan, port tujuan)`. Jadi dua klien beda yang ngirim ke `server:9000` bakal masuk ke **socket yang sama**. Server tahu siapa pengirimnya dari alamat sumber yang ikut dibaca waktu terima.
+
+**TCP (connection-oriented).** Socket TCP dikenali dari **4-tuple**: `(IP sumber, port sumber, IP tujuan, port tujuan)`. Web server yang dihubungi 3 klien ke port 443 punya **3 socket koneksi berbeda**, walaupun port tujuannya sama semua.
+
+Contoh: laptop `10.0.0.5` buka dua tab ke server yang sama.
+
+| Tab | 4-tuple | Socket di server |
+|---|---|---|
+| 1 | `10.0.0.5:51000 → 93.184.216.34:443` | socket A |
+| 2 | `10.0.0.5:51001 → 93.184.216.34:443` | socket B |
+
+Port sumber beda, jadi segmen tab 1 dan tab 2 ga bakal ketuker.
+
+## Rumus
+
+Jumlah tuple yang dipakai buat nyari socket:
+
+$$
+\text{UDP: } (\text{IP}_{dst},\ \text{port}_{dst}) \qquad
+\text{TCP: } (\text{IP}_{src},\ \text{port}_{src},\ \text{IP}_{dst},\ \text{port}_{dst})
+$$
+
+Ruang port per host per protokol: $2^{16} = 65\,536$.
+
+## Jebakan Ujian
+
+- Di UDP, dua pengirim beda **boleh** nyampe ke socket yang sama. Di TCP, beda pengirim **pasti** beda socket.
+- Port tujuan sama **ga** berarti socket sama di TCP. Yang nentuin 4-tuple lengkap.
+- Demux itu kerja transport layer di **host**, bukan di router. Router cuma lihat header IP (kecuali router NAT yang ikut ngubah port).
+- Nomor port UDP dan TCP itu **ruang terpisah**: UDP 53 dan TCP 53 bisa dipakai bareng.
+- HTTP *non-persistent* bikin socket baru tiap objek, jadi server bisa punya banyak socket buat satu klien.

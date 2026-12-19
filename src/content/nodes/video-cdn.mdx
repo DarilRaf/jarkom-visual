@@ -1,0 +1,63 @@
+---
+id: video-cdn
+title: Video Streaming, DASH & CDN
+layer: app
+order: 5
+weeks: [W03]
+exam: [UTS]
+summary: Video dikirim per potongan dengan bitrate yang dipilih client sesuai bandwidth (DASH), dari server CDN yang dekat dengan pengguna.
+prev: dns
+next: mux-demux
+related: [dns, web-cache, throughput, http, quic]
+refs: ["Slide W03 (Video Streaming and CDNs)", "Kurose & Ross 9e, Bab 2.6"]
+---
+
+## Why
+
+Video adalah konsumen bandwidth terbesar di Internet. Tantangannya dua:
+
+1. **Skala**: jutaan penonton bersamaan. Satu "mega server" ga mungkin: jadi *single point of failure*, link keluarnya macet, dan jauh dari kebanyakan pengguna.
+2. **Heterogenitas**: ada yang pakai fiber, ada yang pakai sinyal 4G putus-putus. Bandwidth tiap pengguna beda dan berubah-ubah.
+
+## How
+
+**Video** = deretan gambar. Encoder memanfaatkan redundansi di dalam satu frame (*spatial*) dan antar frame (*temporal*) buat mengecilkan ukuran. Bitrate bisa tetap (CBR) atau berubah (VBR).
+
+**Streaming tersimpan** menghadapi delay jaringan yang berubah-ubah (*jitter*). Solusinya **playout buffer**: client menunggu sebentar dan menimbun data dulu sebelum mulai memutar, supaya fluktuasi jaringan ga bikin video berhenti.
+
+**DASH** (*Dynamic Adaptive Streaming over HTTP*):
+
+- Server memotong video jadi **chunk** (beberapa detik), tiap chunk di-encode di **beberapa bitrate**.
+- **Manifest file** berisi URL tiap chunk untuk tiap bitrate.
+- **Client yang mengatur**: ukur bandwidth, pilih bitrate tertinggi yang sanggup, minta chunk berikutnya lewat HTTP biasa, dan bisa ganti bitrate di tengah jalan.
+
+**CDN** (*Content Distribution Network*) menyimpan salinan konten di banyak server tersebar:
+
+- **Enter deep**: server ditaruh jauh di dalam access network ISP, dekat pengguna (gaya Akamai).
+- **Bring home**: kluster besar yang lebih sedikit, di dekat titik interkoneksi (IXP).
+
+Alur: client minta URL video → **DNS** situs mengarahkan ke DNS milik CDN → CDN memilih server terdekat/terbaik → client ambil manifest dan chunk dari server itu. Netflix contohnya: pakai CDN sendiri yang servernya ditaruh di dalam ISP.
+
+## Rumus
+
+Misal video ber-bitrate $r$, laju unduh $x$, dan pemutaran mulai setelah buffer berisi $Q$ bit.
+
+$$
+t_{\text{mulai}} = \frac{Q}{x}
+$$
+
+Kalau $x \ge r$, buffer terus bertambah dan video lancar. Kalau $x$ lebih kecil dari $r$, buffer terkuras dengan laju $r - x$:
+
+$$
+t_{\text{sampai macet}} = \frac{Q}{r - x}
+$$
+
+Contoh: $r$ = 4 Mbps, $Q$ = 8 Mbit. Dengan $x$ = 5 Mbps, mulai setelah 1,6 s dan lancar. Kalau $x$ turun ke 3 Mbps, buffer habis dalam $8/(4-3) = 8$ s → saatnya DASH menurunkan bitrate.
+
+## Jebakan Ujian
+
+- Di DASH, **client** yang memilih bitrate, bukan server.
+- DASH jalan di atas **HTTP** biasa (jadi lewat TCP, atau QUIC di HTTP/3).
+- Pengalihan ke server CDN biasanya lewat **DNS**, bukan HTTP redirect.
+- Playout buffer menambah **delay awal** tapi mengurangi risiko video berhenti.
+- Enter deep = banyak server dekat pengguna (perawatan susah). Bring home = sedikit kluster besar (delay sedikit lebih tinggi).

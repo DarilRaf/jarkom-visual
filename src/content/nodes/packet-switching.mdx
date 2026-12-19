@@ -1,0 +1,63 @@
+---
+id: packet-switching
+title: Packet vs Circuit Switching
+layer: physical
+order: 2
+weeks: [W01]
+exam: [UTS]
+summary: Network core bisa ngirim data per paket (store-and-forward, berbagi sesuai kebutuhan) atau lewat sirkuit yang dipesan duluan.
+prev: network-edge
+next: delay-loss
+related: [delay-loss, ip-forwarding, routing, router-architecture]
+refs: ["Slide W01 (Introduction: The Network Core)", "Kurose & Ross 9e, Bab 1.3"]
+---
+
+## Why
+
+Di network core, router harus mutusin gimana kapasitas link dibagi ke banyak pengguna. Ada dua filosofi:
+
+- **Circuit switching** (gaya telepon jadul): sebelum ngobrol, sumber daya di sepanjang jalur **dipesan**. Performa terjamin, tapi kapasitas nganggur kalau pengguna lagi diam.
+- **Packet switching** (gaya Internet): ga ada pemesanan. Paket dikirim kapan aja dan berbagi link sesuai kebutuhan. Lebih efisien buat trafik yang *bursty*, tapi bisa antre dan hilang.
+
+Router di Internet punya dua tugas utama: **forwarding** (lokal, pindahin paket dari port masuk ke port keluar) dan **routing** (global, nentuin jalur dan ngisi tabel).
+
+## How
+
+**Store-and-forward.** Router harus menerima **seluruh** paket dulu sebelum boleh meneruskannya ke link berikutnya. Jadi tiap link nambah satu $L/R$.
+
+**Antrian dan loss.** Kalau paket datang lebih cepat dari laju link keluar, paket masuk **buffer**. Buffer penuh → paket di-*drop*.
+
+**Circuit switching** membagi link pakai:
+
+- **FDM** (*Frequency Division*): tiap sirkuit dapat pita frekuensi sendiri, terus-menerus.
+- **TDM** (*Time Division*): tiap sirkuit dapat slot waktu tertentu secara bergiliran, dengan laju penuh selama slot-nya.
+
+**Perbandingan efisiensi** (contoh buatan): link 1 Mbps, tiap pengguna butuh 200 kbps saat aktif, dan aktif cuma 10% waktu.
+
+- Circuit switching: maksimal $1000/200 = 5$ pengguna.
+- Packet switching dengan 20 pengguna: masalah cuma muncul kalau lebih dari 5 aktif bersamaan. Peluangnya (binomial) sekitar **1,1%**. Jadi link yang sama bisa melayani 4x lebih banyak orang.
+
+## Rumus
+
+Delay end-to-end store-and-forward lewat $N$ link (abaikan propagasi dan antrian):
+
+$$
+d_{\text{end-end}} = N \cdot \frac{L}{R}
+$$
+
+Contoh: $L$ = 12.000 bit, $R$ = 10 Mbps, 3 link → $3 \times 1{,}2$ ms $= 3{,}6$ ms.
+
+Waktu kirim file via TDM: laju per sirkuit $= R / \text{jumlah slot}$. Contoh: link 2 Mbps dibagi 8 slot → 250 kbps. File 1 Mbit → $1/0{,}25 = 4$ s, ditambah waktu *setup* sirkuit (misal 0,5 s) → **4,5 s**.
+
+Peluang lebih dari $k$ dari $N$ pengguna aktif (tiap aktif dengan peluang $p$):
+
+$$
+P(X > k) = 1 - \sum_{i=0}^{k} \binom{N}{i} p^i (1-p)^{N-i}
+$$
+
+## Jebakan Ujian
+
+- Store-and-forward: delay $N \cdot L/R$, **bukan** $L/R$ doang. Kalau ada $P$ paket beruntun lewat $N$ link, totalnya $(N + P - 1) \cdot L/R$.
+- Di TDM, waktu kirim dihitung pakai laju **per slot**, bukan laju link penuh. Jangan lupa waktu setup kalau disebut.
+- Packet switching ga menjamin delay/bandwidth. Kelebihannya efisiensi buat trafik *bursty*, bukan kepastian.
+- **Forwarding ≠ routing**. Forwarding = data plane (per router), routing = control plane (seluruh jaringan).
