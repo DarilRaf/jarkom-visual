@@ -1,0 +1,55 @@
+---
+id: tls
+title: TLS (HTTPS)
+layer: security
+order: 9
+weeks: [W12]
+exam: [UAS]
+summary: Di atas TCP, TLS bikin kanal rahasia dan terautentikasi. Server dibuktikan pakai sertifikat, data dienkripsi kunci simetris.
+journey: 9
+prev: tcp-handshake
+next: http
+related: [tcp-handshake, http]
+sim: rsa
+refs: ["Slide W12 (Security)", "Kurose & Ross 9e, Bab 8"]
+---
+
+## Why
+
+Koneksi TCP udah kebuka, tapi isinya masih polos. Siapa pun di jalur (Wi-Fi publik, router ISP) bisa **baca** (*eavesdropping*), **ubah** isinya, atau **nyamar** jadi server. TLS (yang dipakai HTTPS di port 443) ngasih tiga jaminan:
+
+1. **Kerahasiaan** (*confidentiality*): isi dienkripsi.
+2. **Integritas**: perubahan isi ketahuan lewat MAC.
+3. **Autentikasi**: browser yakin lawannya beneran server itu, lewat sertifikat.
+
+## How
+
+Notasi: $K_B^+$ kunci publik Bob (server), $K_B^-$ kunci privat Bob, $K_S$ kunci sesi simetris.
+
+1. **Handshake.** Client kirim daftar algoritma + *nonce*. Server balas pilihan algoritma, *nonce*-nya, dan **sertifikat**.
+2. **Cek sertifikat.** Sertifikat itu pasangan (nama server, $K_B^+$) yang **ditandatangani CA** pakai $K_{CA}^-$. Browser verifikasi pakai $K_{CA}^+$ yang udah ada di OS/browser.
+3. **Tukar rahasia.** Client dan server sepakat *pre-master secret* (dulu dienkripsi pakai $K_B^+$, sekarang umumnya Diffie-Hellman). Dari situ plus dua nonce diturunkan **master secret**, lalu **empat kunci**: kunci enkripsi dan kunci MAC, masing-masing buat arah client→server dan server→client.
+4. **Record.** Data dipecah jadi record, tiap record diberi MAC (dengan **nomor urut** di dalam perhitungannya) lalu dienkripsi.
+5. **Selesai.** Kedua pihak kirim MAC atas semua pesan handshake, biar manipulasi daftar algoritma ketahuan.
+
+## Rumus
+
+RSA, pilih $p, q$ prima, $n = pq$, $z = (p-1)(q-1)$, $e$ relatif prima terhadap $z$, $ed \bmod z = 1$:
+
+$$
+c = m^e \bmod n, \qquad m = c^d \bmod n
+$$
+
+Tanda tangan digital dan verifikasinya:
+
+$$
+\text{sig} = K_B^-\big(H(m)\big), \qquad K_B^+(\text{sig}) \stackrel{?}{=} H(m)
+$$
+
+## Jebakan Ujian
+
+- Kunci asimetris cuma buat **autentikasi dan tukar kunci**. Data utama dienkripsi **simetris** (jauh lebih cepat).
+- **Enkripsi** pakai kunci publik penerima. **Tanda tangan** pakai kunci privat pengirim.
+- Sertifikat ditandatangani **kunci privat CA**, diverifikasi pakai **kunci publik CA**.
+- **Nonce** mencegah *replay* seluruh koneksi. **Nomor urut di MAC** mencegah record diulang atau diacak urutannya.
+- Serangan **truncation** (penyerang kirim TCP FIN palsu) dicegah karena TLS punya record penutup sendiri.

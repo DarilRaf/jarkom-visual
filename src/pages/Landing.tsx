@@ -9,10 +9,10 @@ const doors = [
     ready: true,
   },
   {
-    to: '/layers',
+    to: '/journey',
     title: 'Ikuti 1 Web Request',
-    body: 'A Day in the Life: laptop nyala → DHCP → ARP → DNS → TCP → TLS → HTTP, lewat switch, NAT, dan routing.',
-    ready: false,
+    body: 'A Day in the Life: laptop nyala → DHCP → switch → ARP → DNS → NAT → forwarding → routing → TCP → TLS → HTTP, dengan animasi paket dan isi header per layer.',
+    ready: true,
   },
   {
     to: '/layers',

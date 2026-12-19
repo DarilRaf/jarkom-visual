@@ -2,20 +2,20 @@
 id: arp
 title: ARP
 layer: link
-order: 2
+order: 3
 weeks: [W10, W11]
 exam: [UAS]
 summary: Udah tahu IP tujuan (mis. gateway), tapi frame Ethernet butuh MAC. ARP yang nyari MAC dari IP itu.
-journey: 2
-prev: dhcp
+journey: 3
+prev: switch
 next: dns
-related: [dhcp]
+related: [dhcp, switch, ip-forwarding]
 refs: ["Slide W10 (Link Layer)", "Slide W11 (A Day in the Life)", "Kurose & Ross 9e, Bab 6"]
 ---
 
 ## Why
 
-Setelah DHCP, laptop tahu IP gateway. Tapi kartu jaringan ga ngirim "paket ke IP", dia ngirim **frame ke MAC address**. IP itu alamat logis (bisa berubah tergantung subnet), MAC itu alamat fisik kartu jaringan. ARP (*Address Resolution Protocol*) menjembatani dua alamat ini **di dalam satu subnet**.
+Setelah DHCP, laptop tahu IP gateway, dan switch udah kenal MAC laptop. Tapi kartu jaringan ga ngirim "paket ke IP", dia ngirim **frame ke MAC address**. IP itu alamat logis (bisa berubah tergantung subnet), MAC itu alamat fisik kartu jaringan. ARP (*Address Resolution Protocol*) menjembatani dua alamat ini **di dalam satu subnet**.
 
 ## How
 

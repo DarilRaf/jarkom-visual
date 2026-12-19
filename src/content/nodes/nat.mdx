@@ -1,0 +1,46 @@
+---
+id: nat
+title: NAT
+layer: network-data
+order: 5
+weeks: [W07]
+exam: [UTS, UAS]
+summary: Seluruh jaringan rumah cuma punya satu IP publik. NAT nukar IP:port privat jadi IP publik:port baru waktu paket keluar.
+journey: 5
+prev: dns
+next: ip-forwarding
+related: [dhcp, ip-forwarding]
+refs: ["Slide W07 (IP Addressing, DHCP & NAT)", "Kurose & Ross 9e, Bab 4"]
+---
+
+## Why
+
+IP yang dikasih DHCP di jaringan rumah atau kampus biasanya **IP privat** (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`). Alamat ini ga bisa dipakai di Internet karena dipakai ulang di jutaan jaringan lain. Query DNS tadi harus keluar ke Internet, jadi router di pinggir jaringan nukar alamatnya dulu. Itu tugas **NAT** (*Network Address Translation*).
+
+Keuntungannya: satu IP publik cukup buat banyak perangkat, ganti ISP ga perlu ganti IP internal, dan perangkat di dalam ga bisa langsung dihubungi dari luar.
+
+## How
+
+Router NAT nyimpen **NAT translation table**: `IP publik:port ↔ IP privat:port`.
+
+1. **Paket keluar:** IP sumber dan port sumber diganti jadi IP publik router dan port baru, lalu dicatat di tabel.
+   `192.168.1.10:5000 → 8.8.8.8:53` jadi `203.0.113.5:40001 → 8.8.8.8:53`
+2. **Paket balasan masuk** ke `203.0.113.5:40001`: router cari di tabel, ganti tujuan balik jadi `192.168.1.10:5000`, lalu teruskan ke dalam.
+
+Yang diganti NAT itu **header IP dan header transport (port)**, jadi checksum keduanya juga dihitung ulang.
+
+## Rumus
+
+Field port itu 16 bit, jadi satu IP publik bisa nampung kira-kira
+
+$$
+2^{16} = 65\,536 \text{ pemetaan port (praktisnya sekitar 60 000 koneksi bersamaan)}
+$$
+
+## Jebakan Ujian
+
+- NAT ngubah **IP dan port**, bukan IP aja.
+- Server di luar cuma lihat **IP publik router**, bukan IP privat laptop.
+- Koneksi dari luar ke dalam **gagal** kalau belum ada entry di tabel. Solusinya port forwarding (statis), UPnP, atau relay.
+- NAT dikritik karena router ikut ngubah header transport (melanggar prinsip *end-to-end* dan layering). IPv6 jadi solusi jangka panjang buat kekurangan alamat.
+- Kasus **double NAT** (dua NAT berurutan) bisa bikin balasan ga ketemu entry-nya dan paket gagal.

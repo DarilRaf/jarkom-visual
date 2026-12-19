@@ -34,7 +34,9 @@ refs: ["Slide W04", "Kurose & Ross 9e, Bab 3"]
 
 Isi body pakai empat heading tetap: `## Why`, `## How`, `## Rumus`, `## Jebakan Ujian`. Rumus pakai `$...$` / `$$...$$` (KaTeX), tabel pakai sintaks Markdown biasa.
 
-`npm test` bakal gagal kalau `id` beda dari nama file, layer salah, atau `prev`/`next`/`related` nunjuk ke node yang ga ada.
+Kalau node-nya bagian alur Journey (punya `journey`), tambahin juga adegannya di `src/content/journey.ts`.
+
+`npm test` bakal gagal kalau `id` beda dari nama file, layer salah, `prev`/`next`/`related` nunjuk ke node yang ga ada, node journey ga punya adegan, atau jalur paket lompat antar perangkat yang ga terhubung kabel.
 
 ## Struktur
 
@@ -43,7 +45,9 @@ src/content/schema.ts     skema node + daftar layer + validator
 src/content/nodes.ts      loader semua *.mdx
 src/content/nodes/        konten, satu file per konsep
 src/components/LayerMap   peta React Flow (lane per layer + garis alur journey)
-src/components/SidePanel  panel detail node
+src/components/SidePanel  panel detail node (overlay di Peta Layer, docked di Journey)
+src/content/journey.ts    adegan Journey: perangkat, kabel, jalur paket, header, tabel
+src/pages/JourneyPage     halaman A Day in the Life
 ```
 
 ## Catatan konten
@@ -53,7 +57,7 @@ Penjelasan ditulis ulang dengan bahasa sendiri. Gambar slide dan soal ujian arsi
 ## Roadmap
 
 - [x] M0: scaffold, skema node, 3 node contoh (DHCP, ARP, DNS), side panel, deploy GitHub Pages
-- [ ] M1: Peta Journey + sekitar 10 node tulang punggung
+- [x] M1: Peta Journey (animasi paket, enkapsulasi per layer, tabel switch/ARP/NAT/forwarding) + 10 node tulang punggung
 - [ ] M2: Peta Layer lengkap semua bab
 - [ ] M3: Simulator Dijkstra vs DV, hop-by-hop IP/MAC/NAT
 - [ ] M4: Simulator multi-switch + ARP, CRC, BGP policy

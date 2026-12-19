@@ -1,0 +1,69 @@
+---
+id: tcp-handshake
+title: TCP 3-Way Handshake
+layer: transport
+order: 8
+weeks: [W04]
+exam: [UTS]
+summary: Sebelum kirim data, browser dan server sepakat buka koneksi lewat SYN, SYNACK, ACK dan nyamain nomor urut awal.
+journey: 8
+prev: routing
+next: tls
+related: [http, nat]
+refs: ["Slide W04 (Transport Layer, Socket, UDP & TCP)", "Kurose & Ross 9e, Bab 3"]
+---
+
+## Why
+
+IP itu *best effort*: paket bisa hilang, dobel, atau datang ga urut. Halaman web butuh data yang **utuh dan urut**, jadi browser pakai **TCP**. TCP itu *connection-oriented*: dua ujung harus sepakat dulu soal koneksi dan **nomor urut awal** (ISN) masing-masing sebelum ada data yang dikirim.
+
+Sekarang IP server udah tahu (hasil DNS) dan jalur ke sana udah ada (forwarding + routing), jadi browser bisa mulai.
+
+## How
+
+| Langkah | Arah | Flag | Isi penting |
+|---|---|---|---|
+| 1 | client → server | **SYN** | `seq = x` (ISN client, acak) |
+| 2 | server → client | **SYN, ACK** | `seq = y`, `ack = x + 1` |
+| 3 | client → server | **ACK** | `seq = x + 1`, `ack = y + 1`, boleh bawa data |
+
+Setelah itu, keandalan dijaga dengan **sequence number** (nomor byte pertama di segmen), **ACK kumulatif** (nomor byte berikutnya yang ditunggu), dan **retransmisi** kalau timeout atau dapat 3 duplicate ACK.
+
+Dua "rem" kecepatan kirim:
+
+- **Flow control** (`rwnd`): jangan banjiri buffer penerima.
+- **Congestion control** (`cwnd`): jangan banjiri jaringan. Mulai *slow start* (dobel tiap RTT) sampai `ssthresh`, lalu *congestion avoidance* (+1 MSS tiap RTT).
+
+Menutup koneksi: masing-masing pihak kirim **FIN** dan dibalas **ACK**.
+
+## Rumus
+
+Estimasi timeout ($\alpha = 0{,}125$, $\beta = 0{,}25$):
+
+$$
+\text{EstRTT} = (1-\alpha)\,\text{EstRTT} + \alpha\,\text{SampleRTT}
+$$
+
+$$
+\text{DevRTT} = (1-\beta)\,\text{DevRTT} + \beta\,\lvert \text{SampleRTT} - \text{EstRTT} \rvert,
+\qquad \text{Timeout} = \text{EstRTT} + 4\,\text{DevRTT}
+$$
+
+TCP Reno saat kejadian loss:
+
+$$
+\text{3 dup ACK: } \text{ssthresh} = \tfrac{\text{cwnd}}{2},\ \text{cwnd} = \text{ssthresh} + 3
+\qquad
+\text{timeout: } \text{ssthresh} = \tfrac{\text{cwnd}}{2},\ \text{cwnd} = 1\ \text{MSS}
+$$
+
+Laju kira-kira: $\text{throughput} \approx \dfrac{\text{cwnd}}{\text{RTT}}$.
+
+## Jebakan Ujian
+
+- SYN dan FIN **makan 1 nomor urut** walau ga bawa data, makanya `ack = x + 1`.
+- Nomor ACK itu **byte berikutnya yang ditunggu**, bukan byte terakhir yang diterima.
+- ISN itu **acak**, bukan selalu 0 (biar segmen dari koneksi lama ga nyasar ke koneksi baru).
+- **3 duplicate ACK** → fast retransmit, cwnd turun setengah (Reno). **Timeout** → cwnd balik ke 1 MSS. TCP Tahoe selalu balik ke 1.
+- `SampleRTT` ga diukur dari segmen yang **diretransmisi**.
+- SYN flood itu serangan yang ngabisin slot koneksi setengah jadi; mitigasinya SYN cookies.

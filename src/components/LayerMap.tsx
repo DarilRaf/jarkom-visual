@@ -1,5 +1,5 @@
-import { Background, BackgroundVariant, Controls, MarkerType, ReactFlow, type Edge } from '@xyflow/react'
-import { useMemo } from 'react'
+import { Background, BackgroundVariant, Controls, MarkerType, ReactFlow, useReactFlow, type Edge } from '@xyflow/react'
+import { useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { nodeById, nodes } from '../content/nodes'
 import { LAYERS } from '../content/schema'
@@ -15,6 +15,31 @@ const LANE_W = FIRST_COL_X + maxOrder * COL_W + 20
 
 const nodeTypes = { concept: ConceptCard, lane: LaneBand }
 const laneIndex = new Map<string, number>(LAYERS.map((l, i) => [l.id, i]))
+
+const PANEL_MAX_W = 576 // max-w-xl
+
+/** Geser peta biar node terpilih kelihatan di sisi kiri panel, bukan ketutup panel. */
+function FocusOnSelect({ selectedId }: { selectedId?: string }) {
+  const { getNode, setCenter, fitView } = useReactFlow()
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (!selectedId) {
+        fitView({ padding: 0.08, duration: 400 })
+        return
+      }
+      const n = getNode(selectedId)
+      const vw = window.innerWidth
+      if (!n || vw < 768) return // di HP panelnya full layar
+      const zoom = 1
+      const panelW = Math.min(PANEL_MAX_W, vw)
+      const w = n.measured?.width ?? 208
+      const h = n.measured?.height ?? 76
+      setCenter(n.position.x + w / 2 + panelW / 2 / zoom, n.position.y + h / 2, { zoom, duration: 400 })
+    }, 60)
+    return () => clearTimeout(t)
+  }, [selectedId, getNode, setCenter, fitView])
+  return null
+}
 
 export function LayerMap({ selectedId }: { selectedId?: string }) {
   const navigate = useNavigate()
@@ -87,6 +112,7 @@ export function LayerMap({ selectedId }: { selectedId?: string }) {
     >
       <Background variant={BackgroundVariant.Dots} gap={24} color="#1e293b" />
       <Controls showInteractive={false} />
+      <FocusOnSelect selectedId={selectedId} />
     </ReactFlow>
   )
 }

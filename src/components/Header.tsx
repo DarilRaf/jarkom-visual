@@ -5,7 +5,7 @@ const linkCls = ({ isActive }: { isActive: boolean }) =>
 
 export function Header() {
   return (
-    <header className="flex h-14 shrink-0 items-center gap-4 border-b border-slate-800 bg-slate-950 px-4">
+    <header className="flex h-14 shrink-0 items-center gap-2 sm:gap-4 border-b border-slate-800 bg-slate-950 px-4">
       <NavLink to="/" className="font-bold tracking-tight text-slate-50">
         <span className="text-amber-300">jarkom</span>.visual
       </NavLink>
@@ -13,12 +13,22 @@ export function Header() {
         <NavLink to="/layers" className={linkCls}>
           Peta Layer
         </NavLink>
-        <span className="cursor-not-allowed rounded-md px-3 py-1.5 text-sm text-slate-600" title="Menyusul di M1">
+        <NavLink to="/journey" className={linkCls}>
           Journey
-        </span>
+        </NavLink>
         <span className="cursor-not-allowed rounded-md px-3 py-1.5 text-sm text-slate-600" title="Menyusul di M3">
           Lab
         </span>
+      </nav>
+      <nav className="ml-auto">
+        <a
+          href="https://github.com/DarilRaf/jarkom-visual"
+          target="_blank"
+          rel="noreferrer"
+          className="hidden text-sm text-slate-400 hover:text-slate-100 sm:inline"
+        >
+          GitHub
+        </a>
       </nav>
     </header>
   )

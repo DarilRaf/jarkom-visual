@@ -1,0 +1,55 @@
+---
+id: http
+title: HTTP
+layer: app
+order: 10
+weeks: [W02, W05]
+exam: [UTS]
+summary: Akhirnya browser kirim GET dan server balas 200 OK berisi halaman. Tiap gambar/script bisa butuh request lagi.
+journey: 10
+prev: tls
+related: [dns, tcp-handshake, tls]
+refs: ["Slide W02 (Application Layer, HTTP & DNS)", "Slide W05 (HTTP Evolution, QUIC)", "Kurose & Ross 9e, Bab 2"]
+---
+
+## Why
+
+Ini tujuan dari seluruh alur: ngambil halaman web. HTTP itu protokol **request-response** dan **stateless** (server ga ingat request sebelumnya). Semua tahap sebelumnya (DHCP sampai TLS) cuma menyiapkan jalan supaya satu pesan `GET` ini bisa nyampe dan balasannya bisa kembali dengan aman.
+
+## How
+
+```
+GET /index.html HTTP/1.1
+Host: www.example.com
+Connection: keep-alive
+```
+
+Server balas `HTTP/1.1 200 OK` + header (`Content-Type`, `Content-Length`, ...) + isi. Halaman HTML biasanya merujuk banyak objek lain (gambar, CSS, JS), masing-masing diminta lagi.
+
+- **Method**: `GET`, `POST`, `HEAD`, `PUT`, `DELETE`.
+- **Status**: `200 OK`, `301 Moved Permanently`, `304 Not Modified`, `400 Bad Request`, `404 Not Found`, `505 HTTP Version Not Supported`.
+- **Cookie**: bikin "state" di atas HTTP yang stateless (header `Set-Cookie`, lalu `Cookie` di request berikutnya).
+- **Web cache / proxy** + **conditional GET** (`If-Modified-Since`): kalau objek belum berubah, server balas `304` tanpa isi.
+- **Evolusi**: HTTP/1.1 persistent → **HTTP/2** (multiplexing *frame* dalam satu koneksi, masih kena HOL blocking di TCP) → **HTTP/3** di atas **QUIC** (UDP, handshake transport + TLS digabung).
+
+## Rumus
+
+Untuk satu halaman dengan $N$ objek rujukan, RTT tiap koneksi sama:
+
+$$
+\text{non-persistent: } 2\,\text{RTT} \times (N+1) + \text{waktu transmisi}
+$$
+
+$$
+\text{persistent tanpa pipelining: } 2\,\text{RTT} + N \cdot \text{RTT} + \text{waktu transmisi}
+$$
+
+Satu objek non-persistent = 1 RTT buat buka TCP + 1 RTT buat request/response, makanya **2 RTT**.
+
+## Jebakan Ujian
+
+- HTTP itu **stateless**. Cookie yang bikin seolah ada state.
+- `304 Not Modified` itu **tanpa body**, hasil dari conditional GET.
+- Non-persistent buka **koneksi TCP baru per objek**. Persistent pakai ulang satu koneksi.
+- HTTP/2 masih kena **HOL blocking di level TCP**. HTTP/3 (QUIC) ngatasinnya karena tiap stream independen di atas UDP.
+- Hitungan RTT di soal sering **belum** termasuk DNS. Baca soalnya, kadang DNS lookup harus ditambah.

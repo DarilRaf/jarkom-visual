@@ -1,0 +1,57 @@
+---
+id: routing
+title: Routing (OSPF & BGP)
+layer: network-control
+order: 7
+weeks: [W08]
+exam: [UAS]
+summary: Forwarding table tiap router diisi oleh routing. OSPF nyari jalur di dalam satu AS, BGP antar AS.
+journey: 7
+prev: ip-forwarding
+next: tcp-handshake
+related: [ip-forwarding]
+sim: dijkstra-dv
+refs: ["Slide W08 (Network Layer: Control Plane)", "Kurose & Ross 9e, Bab 5"]
+---
+
+## Why
+
+Forwarding cuma baca tabel. Siapa yang ngisi tabel itu? **Control plane**, lewat algoritma routing. Internet terlalu besar buat satu algoritma, jadi dibagi dua:
+
+- **Intra-AS** (di dalam satu *Autonomous System*, mis. jaringan satu ISP): tujuannya cari jalur **termurah**. Contoh: **OSPF**.
+- **Inter-AS** (antar AS): tujuannya **kebijakan** (siapa boleh lewat siapa) dan skala. Satu-satunya protokol: **BGP**.
+
+## How
+
+**Link State (dipakai OSPF).** Tiap router nge-*flood* info link-nya ke seluruh AS, jadi semua router punya peta topologi lengkap. Lalu masing-masing jalanin **Dijkstra** dari dirinya sendiri.
+
+**Distance Vector (dipakai RIP).** Router cuma tahu biaya ke tetangga dan vektor jarak dari tetangga. Diperbarui berulang pakai **Bellman-Ford** sampai stabil.
+
+**BGP.** Router di pinggir AS saling iklan prefix lewat **eBGP** (antar AS), lalu disebar ke dalam AS lewat **iBGP**. Iklan bawa atribut **AS-PATH** (daftar AS yang dilewati, juga buat deteksi loop) dan **NEXT-HOP**. Kalau ada beberapa rute ke prefix yang sama, urutan pilihnya:
+
+1. **Local preference** (kebijakan)
+2. **AS-PATH terpendek**
+3. **NEXT-HOP terdekat** (*hot potato*: biaya intra-AS paling kecil)
+4. kriteria tambahan
+
+## Rumus
+
+Dijkstra, kompleksitas $O(n^2)$ untuk $n$ node:
+
+$$
+D(v) = \min\big(D(v),\; D(w) + c(w, v)\big) \quad \text{untuk } w \text{ yang baru masuk } N'
+$$
+
+Bellman-Ford (Distance Vector):
+
+$$
+d_x(y) = \min_{v}\,\big\{ c(x, v) + d_v(y) \big\}
+$$
+
+## Jebakan Ujian
+
+- OSPF itu **intra-AS** dan link state. BGP itu **inter-AS** dan *path vector*.
+- Prioritas tertinggi BGP itu **local preference**, bukan AS-PATH terpendek.
+- DV kena **count-to-infinity** kalau biaya link naik ("bad news travels slow"). *Poisoned reverse* cuma ngatasin loop dua node.
+- Link cost berbasis **volume trafik** di link state bisa bikin **route oscillation**.
+- OSPF susah dipakai antar AS karena butuh info **seluruh** node, ga skalabel dan bocorin topologi tiap ISP.

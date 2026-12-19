@@ -1,0 +1,55 @@
+---
+id: switch
+title: Switch Self-Learning
+layer: link
+order: 2
+weeks: [W10]
+exam: [UAS]
+summary: Switch ga perlu dikonfigurasi. Dia belajar sendiri MAC mana ada di port mana dari frame yang lewat.
+journey: 2
+prev: dhcp
+next: arp
+related: [arp, dhcp]
+sim: multi-switch
+refs: ["Slide W10 (Link Layer)", "Kurose & Ross 9e, Bab 6"]
+---
+
+## Why
+
+Frame DHCP Discover dari laptop pertama kali nyampe ke **switch**, bukan langsung ke router. Switch itu perangkat link layer yang nyambungin banyak host di satu LAN. Dia **transparan**: host ga sadar ada switch di tengah, dan admin ga perlu ngisi tabel apa pun. Semua dipelajari sendiri, makanya disebut *self-learning*.
+
+## How
+
+Switch nyimpen **switch table**: `MAC → port → TTL`. Tiap ada frame masuk lewat port $p$:
+
+1. **Belajar dari MAC sumber.** Catat "MAC sumber ada di port $p$".
+2. **Cari MAC tujuan** di tabel:
+   - ketemu dan port-nya **sama** dengan port masuk → **drop** (*filter*), tujuannya udah di segmen itu.
+   - ketemu dan port-nya **beda** → **forward** cuma ke port itu.
+   - **ga ketemu**, atau tujuannya broadcast `FF:FF:FF:FF:FF:FF` → **flood** ke semua port kecuali port masuk.
+
+Di alur ini: Discover dari laptop di-flood (broadcast), dan switch sekalian belajar MAC laptop. Pas DHCP ACK balik dari router, switch udah tahu port laptop, jadi frame itu cuma dikirim ke laptop, ga di-flood lagi.
+
+**Multi-switch:** kalau switch disusun bertingkat, tiap switch belajar sendiri-sendiri. Switch di tengah bakal nyatet banyak MAC di satu port (port yang menuju switch lain). Aturannya tetap sama.
+
+**Switch vs router:** switch kerja di layer 2 pakai MAC dan flooding. Router kerja di layer 3 pakai IP dan routing. Switch ga ngubah frame, router bikin frame baru di tiap hop.
+
+## Rumus
+
+Ga ada rumus hitungan. Yang sering keluar itu tracing tabel. Pola tiap frame:
+
+$$
+\text{masuk port } p \Rightarrow \text{tabel}[\text{MAC}_{src}] = p,\quad
+\text{kirim ke } \begin{cases}
+\text{tabel}[\text{MAC}_{dst}] & \text{kalau ada}\\
+\text{semua port} \setminus \{p\} & \text{kalau belum ada}
+\end{cases}
+$$
+
+## Jebakan Ujian
+
+- Switch belajar dari **MAC sumber**, bukan MAC tujuan.
+- Tujuan belum dikenal itu **flood**, bukan drop.
+- Frame balasan bikin switch belajar host **kedua**. Jadi setelah satu pasang request-reply, dua-duanya udah tercatat.
+- Di multi-switch, frame yang di-flood bikin **semua** switch yang dilewati belajar MAC sumber, termasuk switch yang ga menuju tujuan.
+- Switch **ga punya** MAC/IP di jalur forwarding. Router punya, di tiap interface.

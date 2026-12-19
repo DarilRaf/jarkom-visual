@@ -1,0 +1,56 @@
+---
+id: ip-forwarding
+title: IP Forwarding
+layer: network-data
+order: 6
+weeks: [W06]
+exam: [UTS, UAS]
+summary: Di tiap router, paket dicocokkan ke forwarding table pakai longest prefix match, lalu dikirim lewat satu interface.
+journey: 6
+prev: nat
+next: routing
+related: [routing, arp, nat]
+refs: ["Slide W06 (Intro to Network Layer, IPv4 & IPv6)", "Kurose & Ross 9e, Bab 4"]
+---
+
+## Why
+
+Paket udah keluar dari NAT dan sekarang lewat router-router ISP. Di tiap router harus ada keputusan cepat (orde nanodetik): **paket ini keluar lewat interface mana?** Itulah *forwarding*, fungsi **data plane** yang jalan lokal di tiap router.
+
+Bedain sama *routing* (tahap berikutnya): routing nentuin jalur dari ujung ke ujung dan ngisi tabelnya, forwarding cuma baca tabel itu.
+
+## How
+
+Di dalam router: **input port** (terima frame, buka sampai header IP, lookup tabel), **switching fabric** (mindahin paket ke output port), **output port** (antre, lalu kirim di link berikutnya).
+
+Lookup pakai **longest prefix match**: dari semua entry yang cocok, ambil yang prefix-nya paling panjang (paling spesifik).
+
+| Prefix | Interface |
+|---|---|
+| `11001000 00010111 00010***` | 0 |
+| `11001000 00010111 00011000` | 1 |
+| `11001000 00010111 00011***` | 2 |
+| lainnya | 3 |
+
+Alamat `11001000 00010111 00011000 10101010` cocok ke entry 1 dan 2, yang dipilih **entry 1** karena prefix-nya lebih panjang.
+
+Tiap hop, router juga **ngurangin TTL** (paket dibuang kalau jadi 0, lalu kirim ICMP *time exceeded*) dan ngitung ulang checksum header IPv4. Di link berikutnya, router bikin frame baru dengan MAC baru (hasil ARP di subnet itu).
+
+## Rumus
+
+Fragmentasi IPv4 kalau paket lebih besar dari MTU link (header IP 20 byte):
+
+$$
+\text{data per fragmen} = \left\lfloor \frac{\text{MTU} - 20}{8} \right\rfloor \times 8,
+\qquad \text{offset} = \frac{\text{byte ke-}}{8}
+$$
+
+Contoh: datagram 4000 byte (3980 data), MTU 1500 → fragmen 1480, 1480, 1020 byte data, offset 0, 185, 370.
+
+## Jebakan Ujian
+
+- **Longest** prefix match, bukan first match.
+- Forwarding itu **lokal per router** (data plane). Routing itu **jaringan-wide** (control plane).
+- Offset fragmen dalam **satuan 8 byte**. Flag MF = 1 di semua fragmen kecuali yang terakhir.
+- **IPv6** ga ada fragmentasi di router (kirim ICMPv6 *Packet Too Big*) dan ga ada checksum header.
+- Antrean di input port bisa kena **head-of-line blocking**: paket di depan nahan paket di belakangnya walau output port-nya kosong.

@@ -33,6 +33,12 @@ export const mdxComponents = {
   code: (p: ComponentPropsWithoutRef<'code'>) => (
     <code className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-sky-300" {...p} />
   ),
+  pre: (p: ComponentPropsWithoutRef<'pre'>) => (
+    <pre
+      className="my-4 overflow-x-auto rounded-md border border-slate-800 bg-slate-900 p-3 text-[13px] leading-relaxed [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-slate-200"
+      {...p}
+    />
+  ),
   table: (p: ComponentPropsWithoutRef<'table'>) => (
     <div className="my-4 overflow-x-auto">
       <table className="w-full border-collapse text-sm" {...p} />
