@@ -8,6 +8,8 @@ import { LaneBand, type LaneNode } from './LaneBand'
 
 const LANE_H = 130
 const LANE_GAP = 12
+const CARD_H = 100 // samain sama h-[100px] di ConceptCard
+const CARD_W = 224 // w-56
 const maxOrder = Math.max(3, ...nodes.map((n) => n.meta.order))
 const COL_W = 240
 const FIRST_COL_X = 220
@@ -60,8 +62,8 @@ function FocusOnSelect({ selectedId }: { selectedId?: string }) {
       if (!n || vw < 768) return // di HP panelnya full layar
       const zoom = 1
       const panelW = Math.min(PANEL_MAX_W, vw)
-      const w = n.measured?.width ?? 208
-      const h = n.measured?.height ?? 76
+      const w = n.measured?.width ?? CARD_W
+      const h = n.measured?.height ?? CARD_H
       setCenter(n.position.x + w / 2 + panelW / 2 / zoom, n.position.y + h / 2, { zoom, duration: 400 })
     }, 60)
     return () => clearTimeout(t)
@@ -102,7 +104,7 @@ export function LayerMap({ selectedId, exam = 'all', query = '', showJourney = f
       return {
         id: meta.id,
         type: 'concept',
-        position: { x: FIRST_COL_X + (meta.order - 1) * COL_W, y: i * (LANE_H + LANE_GAP) + LANE_H / 2 - 38 },
+        position: { x: FIRST_COL_X + (meta.order - 1) * COL_W, y: i * (LANE_H + LANE_GAP) + (LANE_H - CARD_H) / 2 },
         data: {
           meta,
           selected: meta.id === selectedId,

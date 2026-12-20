@@ -10,7 +10,7 @@ export function ConceptCard({ data }: NodeProps<ConceptCardNode>) {
   const { meta, selected, dimmed, linked } = data
   return (
     <div
-      className={`w-52 cursor-pointer rounded-lg border-2 border-ink px-3 py-2 text-ink transition ${
+      className={`flex h-[100px] w-56 cursor-pointer flex-col justify-center rounded-lg border-2 border-ink px-3 py-2 text-ink transition ${
         selected
           ? 'bg-hi shadow-[4px_4px_0_0_var(--color-ink)]'
           : linked
@@ -37,8 +37,8 @@ export function ConceptCard({ data }: NodeProps<ConceptCardNode>) {
             {meta.journey}
           </span>
         )}
-        <span className="font-display leading-tight font-bold">{meta.title}</span>
-        <span className="ml-auto flex gap-1">
+        <span className="line-clamp-2 font-display text-sm leading-tight font-bold" title={meta.title}>{meta.title}</span>
+        <span className="ml-auto flex shrink-0 gap-1 self-start">
           {meta.exam.map((e) => (
             <span
               key={e}
