@@ -4,6 +4,9 @@ import { CrcSim } from './CrcSim'
 import { DijkstraDvSim } from './DijkstraDvSim'
 import { HopByHopSim } from './HopByHopSim'
 import { MultiSwitchSim } from './MultiSwitchSim'
+import { RenoSim } from './RenoSim'
+import { RsaSim } from './RsaSim'
+import { VlsmSim } from './VlsmSim'
 
 export interface SimEntry {
   id: string
@@ -51,7 +54,27 @@ export const SIMS: SimEntry[] = [
     weeks: ['W08'],
     Component: BgpSim,
   },
-  { id: 'rsa', title: 'RSA & notasi kripto', summary: 'Bikin kunci, enkripsi, dekripsi, dan tanda tangan pakai angka kecil.', weeks: ['W12'], Component: null },
+  {
+    id: 'reno',
+    title: 'TCP Reno / Tahoe trace',
+    summary: 'Grafik cwnd dan ssthresh per ronde. Klik ronde buat pasang 3 dupACK atau timeout, lihat slow start, CA, dan fast recovery.',
+    weeks: ['W05'],
+    Component: RenoSim,
+  },
+  {
+    id: 'vlsm',
+    title: 'VLSM',
+    summary: 'Masukin blok induk dan kebutuhan host, lihat alokasi terbesar dulu langkah demi langkah sampai tabel network/first/last/broadcast.',
+    weeks: ['W06', 'W07'],
+    Component: VlsmSim,
+  },
+  {
+    id: 'rsa',
+    title: 'RSA & notasi kripto',
+    summary: 'Bikin kunci (n, z, e, d lewat Extended Euclid), enkripsi, dekripsi, dan tanda tangan pakai angka kecil. Plus contekan notasi K+ / K-.',
+    weeks: ['W12'],
+    Component: RsaSim,
+  },
 ]
 
 export const simById = new Map(SIMS.map((s) => [s.id, s]))

@@ -17,7 +17,13 @@ const doors = [
   {
     to: '/lab',
     title: 'Lab Simulator',
-    body: 'Dijkstra vs Distance Vector, hop-by-hop IP/MAC/NAT, multi-switch + ARP, CRC, dan BGP policy udah bisa dicoba. Menyusul: RSA.',
+    body: 'Dijkstra vs DV, hop-by-hop IP/MAC/NAT, multi-switch + ARP, CRC, BGP policy, TCP Reno, VLSM, dan RSA. Tiap langkah bisa dimaju-mundurin.',
+    ready: true,
+  },
+  {
+    to: '/exam',
+    title: 'Persiapan Ujian',
+    body: 'Latihan hitungan acak (subnet, prefix, CRC, RSA, Reno) yang dicek otomatis, plus rangkuman jebakan ujian per konsep buat UTS dan UAS.',
     ready: true,
   },
 ]
@@ -32,7 +38,7 @@ export function Landing() {
         kenapa dia perlu ada.
       </p>
 
-      <div className="mt-10 grid gap-4 sm:grid-cols-3">
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {doors.map((d) =>
           d.ready ? (
             <Link

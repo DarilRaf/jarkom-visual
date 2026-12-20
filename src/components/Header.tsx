@@ -19,6 +19,9 @@ export function Header() {
         <NavLink to="/lab" className={linkCls}>
           Lab
         </NavLink>
+        <NavLink to="/exam" className={linkCls}>
+          Ujian
+        </NavLink>
       </nav>
       <nav className="ml-auto">
         <a

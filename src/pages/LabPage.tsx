@@ -54,7 +54,7 @@ export function LabSim() {
         </Link>
         <h1 className="text-2xl font-bold text-slate-50">{sim.title}</h1>
         {rel.length > 0 && (
-          <span className="flex flex-wrap gap-1.5 text-sm">
+          <span className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
             <span className="text-slate-500">Teori:</span>
             {rel.map((n) => (
               <Link key={n.meta.id} to={`/layers/${n.meta.id}`} className="text-sky-400 hover:underline">

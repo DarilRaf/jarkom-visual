@@ -55,3 +55,21 @@ describe('kabel journey', () => {
     }
   })
 })
+
+describe('struktur heading MDX', () => {
+  it('"Jebakan Ujian" jadi heading terakhir di tiap node (dipakai halaman Ujian)', async () => {
+    // baca file mentah (plugin MDX ikut nge-compile ?raw, jadi pakai fs; tes jalan di node)
+    const fsName = 'node:fs'
+    const fs = (await import(/* @vite-ignore */ fsName)) as {
+      readdirSync(p: URL): string[]
+      readFileSync(p: URL, enc: 'utf-8'): string
+    }
+    const dir = new URL('./nodes/', import.meta.url)
+    const files = fs.readdirSync(dir).filter((f) => f.endsWith('.mdx'))
+    expect(files.length).toBe(nodes.length)
+    for (const f of files) {
+      const heads = fs.readFileSync(new URL(f, dir), 'utf-8').split(/\r?\n/).filter((l) => l.startsWith('## '))
+      expect(heads.at(-1), f).toBe('## Jebakan Ujian')
+    }
+  })
+})
