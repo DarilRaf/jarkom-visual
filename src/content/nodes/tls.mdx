@@ -28,7 +28,7 @@ Notasi: $K_B^+$ kunci publik Bob (server), $K_B^-$ kunci privat Bob, $K_S$ kunci
 
 1. **Handshake.** Client kirim daftar algoritma + *nonce*. Server balas pilihan algoritma, *nonce*-nya, dan **sertifikat**.
 2. **Cek sertifikat.** Sertifikat itu pasangan (nama server, $K_B^+$) yang **ditandatangani CA** pakai $K_{CA}^-$. Browser verifikasi pakai $K_{CA}^+$ yang udah ada di OS/browser.
-3. **Tukar rahasia.** Client dan server sepakat *pre-master secret* (dulu dienkripsi pakai $K_B^+$, sekarang umumnya Diffie-Hellman). Dari situ plus dua nonce diturunkan **master secret**, lalu **empat kunci**: kunci enkripsi dan kunci MAC, masing-masing buat arah client→server dan server→client.
+3. **Tukar rahasia.** Client dan server sepakat *pre-master secret* (dulu dienkripsi pakai $K_B^+$, sekarang umumnya Diffie-Hellman). Dari situ plus dua nonce diturunkan **master secret**, lalu **empat kunci**: kunci enkripsi dan kunci MAC, masing-masing buat arah client→server dan server→client. (Versi *t-tls* di slide lebih sederhana: client langsung kirim master secret terenkripsi, $K_B^+(MS)$ = EMS.)
 4. **Record.** Data dipecah jadi record, tiap record diberi MAC (dengan **nomor urut** di dalam perhitungannya) lalu dienkripsi.
 5. **Selesai.** Kedua pihak kirim MAC atas semua pesan handshake, biar manipulasi daftar algoritma ketahuan.
 

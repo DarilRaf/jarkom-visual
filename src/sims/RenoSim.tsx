@@ -99,12 +99,17 @@ function Chart({ rows, cur, onPick }: { rows: RenoRow[]; cur: number; onPick: (r
 export function RenoSim() {
   const [variant, setVariant] = useState<'reno' | 'tahoe'>('reno')
   const [frSimple, setFrSimple] = useState(false)
+  const [ssCap, setSsCap] = useState(false)
+  const [deflate, setDeflate] = useState(false)
   const [cwnd0, setCwnd0] = useState(PRESETS[0].cwnd0)
   const [ssthresh0, setSsthresh0] = useState(PRESETS[0].ssthresh0)
   const [rounds, setRounds] = useState(PRESETS[0].rounds)
   const [events, setEvents] = useState<Record<number, RenoEvent>>(PRESETS[0].events)
   const [index, setIndex] = useState(0)
-  const rows = useMemo(() => renoTrace({ variant, cwnd0, ssthresh0, rounds, events, frSimple }), [variant, cwnd0, ssthresh0, rounds, events, frSimple])
+  const rows = useMemo(
+    () => renoTrace({ variant, cwnd0, ssthresh0, rounds, events, frSimple, ssCap, deflate }),
+    [variant, cwnd0, ssthresh0, rounds, events, frSimple, ssCap, deflate],
+  )
   const i = Math.min(index, rows.length - 1)
   const row = rows[i]
   const cycle = (round: number) => {
@@ -159,6 +164,16 @@ export function RenoSim() {
             </option>
           ))}
         </select>
+        <label className="flex items-center gap-1.5" title="Gaya sebagian cheatsheet: dobel yang kelewat ssthresh dipotong jadi ssthresh">
+          <input type="checkbox" className="accent-amber-300" checked={ssCap} onChange={(e) => setSsCap(e.target.checked)} />
+          Slow start berhenti di ssthresh
+        </label>
+        {variant === 'reno' && (
+          <label className="flex items-center gap-1.5" title="FSM slide 24: ACK baru pertama setelah fast recovery bikin cwnd = ssthresh">
+            <input type="checkbox" className="accent-amber-300" checked={deflate} disabled={frSimple} onChange={(e) => setDeflate(e.target.checked)} />
+            Keluar FR: cwnd = ssthresh (FSM)
+          </label>
+        )}
         {variant === 'reno' && (
           <label className="flex items-center gap-1.5" title="Beberapa grafik buku langsung nurunin cwnd ke ssthresh tanpa nampilin +3">
             <input type="checkbox" className="accent-amber-300" checked={frSimple} onChange={(e) => setFrSimple(e.target.checked)} />
@@ -168,8 +183,9 @@ export function RenoSim() {
       </div>
       <p className="text-sm text-slate-400">
         Satuan MSS. <b className="text-slate-300">Klik ronde di grafik</b> buat masang kejadian loss di window ronde itu:
-        sekali = 3 dupACK, dua kali = timeout, tiga kali = hapus. Tiap soal bisa beda konvensi, jadi ikuti angka yang dikasih
-        soal kalau ada.
+        sekali = 3 dupACK, dua kali = timeout, tiga kali = hapus. Default-nya konvensi grafik slide 25 yang dipakai kunci
+        latihan SCeLE (TCP-3): slow start tetap dobel walau lewat ssthresh, dan habis fast recovery cwnd lanjut + 1. Tiap
+        soal bisa beda konvensi, jadi ikuti petunjuk soal kalau ada.
       </p>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">

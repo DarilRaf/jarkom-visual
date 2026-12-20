@@ -43,7 +43,7 @@ Ini juga cara sebuah subnet bilang ke seluruh Internet, "aku ada di sini".
 
 **Hot potato.** Router milih gateway dengan biaya **intra-AS** terkecil buat keluar dari AS-nya, tanpa peduli biaya sisa jalur di luar. "Lempar paketnya keluar secepatnya kayak kentang panas."
 
-**Policy lewat iklan.** ISP cuma mau bawa trafik dari/ke **customer**-nya sendiri. Contoh: jaringan Y punya dua provider, B dan C (*dual-homed*). Y ga akan iklanin rute "ke C lewat aku" ke B, jadi Y ga jadi jalur transit B ke C. Begitu juga provider B ga akan iklanin rute ke C lewat dirinya ke provider A, karena B ga dapet bayaran dari A dan C.
+**Policy lewat iklan.** ISP cuma mau bawa trafik dari/ke **customer**-nya sendiri. Contoh: jaringan X punya dua provider, B dan C (*dual-homed*). X ga akan iklanin rute "ke C lewat aku" ke B, jadi X ga jadi jalur transit B ke C. Begitu juga provider B ga akan iklanin jalur BAw ke C, karena C, A, dan w bukan customer B (B ga dapet bayaran). Akibatnya C pakai jalur CAw.
 
 ## Rumus
 

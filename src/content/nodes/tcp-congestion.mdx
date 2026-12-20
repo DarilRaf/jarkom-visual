@@ -36,10 +36,10 @@ Timeout dianggap lebih parah (ga ada segmen yang lewat sama sekali), makanya dua
 
 | RTT | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Tahoe | 1 | 2 | 4 | 8 | 9 | 10 | 1 | 2 | 4 | 5 | 6 |
+| Tahoe | 1 | 2 | 4 | 8 | 9 | 10 | 1 | 2 | 4 | 8 | 9 |
 | Reno | 1 | 2 | 4 | 8 | 9 | 10 | 8 | 9 | 10 | 11 | 12 |
 
-Setelah loss, `ssthresh = 10/2 = 5`. Tahoe slow start lagi tapi dipotong di 5 (bukan lompat ke 8), lalu linear. Reno mulai dari $5 + 3 = 8$ lalu linear.
+Setelah loss, `ssthresh = 10/2 = 5`. Tahoe slow start lagi dari 1: 1, 2, 4, 8. Dobel dari 4 jadi 8 walau `ssthresh = 5`, dan karena $8 \ge 5$ ronde itu udah dihitung congestion avoidance, lalu +1. Reno mulai dari $5 + 3 = 8$ lalu linear.
 
 ## Rumus
 
@@ -53,8 +53,8 @@ dengan $W$ = ukuran window saat loss (pola gigi gergaji AIMD naik-turun antara $
 
 ## Jebakan Ujian
 
-- Pas slow start, `cwnd` **ga boleh lompat lewat** `ssthresh`. Kalau dobelnya bakal 8 tapi `ssthresh = 5`, tulis 5, lalu lanjut +1.
-- Konvensi Reno beda-beda: ada soal yang pakai `cwnd = ssthresh` (tanpa +3). Baca petunjuk soal, dan tulis asumsinya.
+- Konvensi grafik slide 25 (dipakai kunci latihan SCeLE TCP-3): slow start **tetap dobel walau lewat** `ssthresh` (4 → 8 dengan `ssthresh = 6`), dan ronde yang `cwnd ≥ ssthresh` dihitung congestion avoidance. Ronde yang `cwnd` pas sama dengan `ssthresh` juga udah CA. Ada sumber lain yang motong di `ssthresh` (4 → 6); ikuti petunjuk soal.
+- Konvensi Reno beda-beda. Gaya grafik slide 25: setelah 3 dupACK `cwnd = ssthresh + 3`, lalu +1 tiap ronde. Gaya FSM slide 24: ACK baru pertama setelah fast recovery bikin `cwnd = ssthresh`. Ada juga soal yang langsung `cwnd = ssthresh` (tanpa +3). Baca petunjuk soal, dan tulis asumsinya.
 - `ssthresh` diset dari **cwnd saat loss**, bukan dari ssthresh lama.
 - Setelah **timeout**, Reno juga balik ke 1. Yang beda dari Tahoe cuma reaksi ke 3 duplicate ACK.
 - Fairness bisa "dicurangi": aplikasi yang buka banyak koneksi TCP paralel dapat bagian lebih besar, dan UDP ga ikut aturan ini sama sekali.

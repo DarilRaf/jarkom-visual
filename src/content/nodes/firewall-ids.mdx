@@ -32,7 +32,7 @@ Contoh kebijakan buatan sendiri untuk jaringan `10.5.0.0/16`:
 
 **3. Application gateway.** Menyaring berdasarkan **data aplikasi**, bukan cuma header. Contoh: semua sesi telnet keluar wajib lewat gateway; gateway cek user boleh atau ngga, lalu menyambungkan dua koneksi; router memblokir telnet yang ga berasal dari gateway.
 
-**IDS** (*Intrusion Detection System*): melakukan *deep packet inspection* (lihat isi payload), mencocokkan dengan *signature* serangan yang dikenal, dan melihat korelasi antar paket (mis. *port scan*). IDS memberi **peringatan**, firewall **memblokir**.
+**IDS** (*Intrusion Detection System*): melakukan *deep packet inspection* (lihat isi payload), mencocokkan dengan *signature* serangan yang dikenal, dan melihat korelasi antar paket (mis. *port scan*). Ada dua jenis deteksi: berbasis *signature* (pola serangan yang udah dikenal) dan berbasis *anomaly* (trafik yang menyimpang dari pola normal). Slide W12 cuma nyebut IDS di judul, jadi bagian ini tambahan dari buku. IDS memberi **peringatan**, firewall **memblokir**.
 
 **Keterbatasan:** ga bisa membedakan IP sumber yang di-*spoof*, tiap aplikasi butuh gateway sendiri, klien harus dikonfigurasi alamat gateway/proxy, filter UDP cenderung semua atau tidak sama sekali, dan ada *tradeoff* antara keterbukaan dan keamanan.
 

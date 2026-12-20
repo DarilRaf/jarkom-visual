@@ -37,7 +37,7 @@ Server balas `HTTP/1.1 200 OK` + header (`Content-Type`, `Content-Length`, ...) 
 Untuk satu halaman dengan $N$ objek rujukan, RTT tiap koneksi sama:
 
 $$
-\text{non-persistent: } 2\,\text{RTT} \times (N+1) + \text{waktu transmisi}
+\text{non-persistent (serial): } 2\,\text{RTT} \times (N+1) + \text{waktu transmisi}
 $$
 
 $$

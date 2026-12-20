@@ -52,7 +52,7 @@ $$
 \text{TimeoutInterval} = \text{EstRTT} + 4\,\text{DevRTT}
 $$
 
-Contoh: EstRTT 100 ms, DevRTT 10 ms, SampleRTT baru 120 ms. EstRTT jadi $87{,}5 + 15 = 102{,}5$ ms, DevRTT jadi $7{,}5 + 0{,}25 \times 17{,}5 = 11{,}875$ ms, Timeout $= 102{,}5 + 47{,}5 = 150$ ms. (Di sini DevRTT pakai EstRTT yang baru; cek konvensi soalnya.)
+Contoh: EstRTT 100 ms, DevRTT 10 ms, SampleRTT baru 120 ms. EstRTT jadi $87{,}5 + 15 = 102{,}5$ ms, DevRTT jadi $7{,}5 + 0{,}25 \times 17{,}5 = 11{,}875$ ms, Timeout $= 102{,}5 + 47{,}5 = 150$ ms. (Di sini DevRTT pakai EstRTT yang baru, gaya Kurose. Slide ga nentuin urutannya; kalau pakai EstRTT lama ala RFC 6298, DevRTT $= 7{,}5 + 0{,}25 \times 20 = 12{,}5$ ms dan Timeout $= 102{,}5 + 50 = 152{,}5$ ms. Kalau opsi jawaban ga ada yang cocok, coba versi satunya.)
 
 Flow control:
 

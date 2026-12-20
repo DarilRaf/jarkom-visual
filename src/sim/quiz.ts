@@ -125,7 +125,7 @@ export function renoQuiz(rng: Rng): Quiz {
     title: 'TCP Reno per ronde',
     prompt: `TCP Reno, cwnd awal 1 MSS, ssthresh awal ${ssthresh0} MSS. Di ronde ${lossRound} ada loss yang ketahuan lewat ${
       ev === 'dup3' ? '3 dupACK' : 'timeout'
-    }. Berapa cwnd dan ssthresh di ronde ${ask}? (pakai aturan FSM: 3 dupACK → cwnd = ssthresh + 3)`,
+    }. Berapa cwnd dan ssthresh di ronde ${ask}? (konvensi grafik slide 25: slow start boleh dobel lewat ssthresh, 3 dupACK → cwnd = ssthresh + 3 lalu + 1 tiap ronde)`,
     fields: [
       { label: 'cwnd', answer: String(r.cwnd) },
       { label: 'ssthresh', answer: String(r.ssthresh) },

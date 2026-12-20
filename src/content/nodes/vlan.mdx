@@ -40,7 +40,7 @@ Format tag 802.1Q, 4 byte disisipin **setelah MAC sumber**, sebelum field *type*
 |---|---|---|
 | TPID | 2 byte | `0x8100`, penanda frame ini bertag |
 | prioritas | 3 bit | mirip TOS di IP |
-| DEI/CFI | 1 bit | flag |
+| DEI/CFI | 1 bit | flag (slide ga nyebut field ini; dari standar 802.1Q) |
 | VLAN ID | 12 bit | nomor VLAN |
 
 Karena isi frame berubah, **CRC dihitung ulang** pas tag dipasang atau dicopot.

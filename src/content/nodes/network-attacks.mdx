@@ -18,7 +18,7 @@ Banyak protokol dasar jaringan dirancang di zaman semua orang dianggap baik: swi
 
 ## How
 
-| Serangan | Layer | Cara kerja | Mitigasi umum |
+| Serangan | Layer | Cara kerja | Mitigasi umum (di luar slide) |
 |---|---|---|---|
 | **MAC flooding** | 2 | banjiri switch dengan frame ber-MAC sumber palsu sampai tabel switch penuh, switch jadi *flood* semua frame ke semua port | *port security* (batasi jumlah MAC per port) |
 | **MAC spoofing** | 2 | ganti MAC sendiri jadi MAC perangkat lain buat nyamar | port security, 802.1X |
@@ -28,6 +28,8 @@ Banyak protokol dasar jaringan dirancang di zaman semua orang dianggap baik: swi
 | **SYN flood** | 4 | kirim banyak SYN tanpa pernah kirim ACK terakhir, memori koneksi setengah-buka habis | *SYN cookie*, firewall stateful |
 | **ACK flood** | 4 | banjiri dengan ACK palsu yang ga punya koneksi | firewall stateful |
 | **UDP flood** | 4 | banjiri port acak, server cek port, ga ada yang *listen*, balas ICMP *port unreachable*, sumber daya habis | rate limit, filter UDP |
+
+Slide W12 cuma mendefinisikan serangannya; kolom mitigasi dan SYN cookie di bawah ini tambahan dari praktik umum dan buku, bukan materi slide.
 
 **SYN cookie**: server ga nyimpen state apa pun saat terima SYN. Nomor urut awal di SYNACK dihitung dari hash (IP, port, rahasia server). Kalau ACK yang balik bawa nomor yang cocok, baru koneksi dibuat.
 

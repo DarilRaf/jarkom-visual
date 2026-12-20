@@ -55,4 +55,4 @@ Tetangga $v$ yang menang di $\min$ itu yang jadi **next hop** ke $y$ di forwardi
 - DV pakai **vektor tetangga dari iterasi sebelumnya**, bukan nilai yang baru kamu hitung di iterasi yang sama.
 - Di iterasi pertama, node yang bukan tetangga langsung masih $\infty$ di vektor awal.
 - Poisoned reverse cuma nyelesaiin loop **dua node**. Loop tiga node atau lebih tetap bisa count-to-infinity.
-- **LS vs DV:** LS pesannya $O(n \cdot E)$ dan konvergen $O(n^2)$; DV pesannya cuma antar tetangga, tapi waktu konvergennya bervariasi. Kalau ada router salah iklan, di LS dampaknya cuma ke tabelnya sendiri, di DV kesalahannya **menjalar** ke seluruh jaringan.
+- **LS vs DV:** LS pesannya $O(n^2)$ dan algoritmanya $O(n^2)$; DV pesannya cuma antar tetangga, tapi waktu konvergennya bervariasi. Kalau ada router salah, di LS router itu bisa iklan biaya link yang salah, tapi tiap router ngitung tabelnya sendiri, jadi error hitungan ga menjalar. Di DV, DV yang salah dipakai router lain, jadi kesalahannya **menjalar** ke seluruh jaringan (bisa *black-holing*).

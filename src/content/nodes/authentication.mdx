@@ -23,7 +23,7 @@ Lewat jaringan, Bob ga bisa lihat wajah Alice. Yang dia terima cuma bit. Jadi bu
 | ap1.0 | bilang "aku Alice" | tinggal ngaku jadi Alice |
 | ap2.0 | + pakai IP sumber Alice | *IP spoofing*, IP sumber bisa dipalsukan |
 | ap3.0 | + kirim password | rekam paketnya, kirim ulang (*playback / replay*) |
-| ap3.1 | + password dienkripsi | *replay* tetap jalan, Trudy ga perlu tahu isinya |
+| ap3.0 modifikasi (ap3.1) | + password dienkripsi | *replay* tetap jalan, Trudy ga perlu tahu isinya |
 | ap4.0 | Bob kirim **nonce** $R$, Alice balas $K_{A\text{-}B}(R)$ | aman dari replay, tapi butuh kunci simetris bersama dulu |
 | ap5.0 | Bob kirim $R$, Alice balas $K_A^-(R)$, Bob minta $K_A^+$ lalu cek | **man-in-the-middle** |
 
@@ -45,7 +45,7 @@ Masalahnya, persamaan ini cuma membuktikan penjawab pegang pasangan dari $K_A^+$
 
 ## Jebakan Ujian
 
-- Mengenkripsi password (ap3.1) **tidak** mencegah replay. Yang mencegah replay itu **nonce**.
+- Mengenkripsi password (di slide: ap3.0 versi modifikasi, di buku: ap3.1) **tidak** mencegah replay. Yang mencegah replay itu **nonce**.
 - ap4.0 pakai kunci **simetris**, ap5.0 pakai kunci **publik**. Keduanya pakai nonce.
 - ap2.0 gagal karena *IP spoofing*, jadi IP sumber **bukan** bukti identitas.
 - Kelemahan ap5.0 = **man-in-the-middle**, solusinya **CA / sertifikat**.

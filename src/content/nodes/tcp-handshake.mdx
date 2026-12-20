@@ -64,6 +64,6 @@ Laju kira-kira: $\text{throughput} \approx \dfrac{\text{cwnd}}{\text{RTT}}$.
 - SYN dan FIN **makan 1 nomor urut** walau ga bawa data, makanya `ack = x + 1`.
 - Nomor ACK itu **byte berikutnya yang ditunggu**, bukan byte terakhir yang diterima.
 - ISN itu **acak**, bukan selalu 0 (biar segmen dari koneksi lama ga nyasar ke koneksi baru).
-- **3 duplicate ACK** → fast retransmit, cwnd turun setengah (Reno). **Timeout** → cwnd balik ke 1 MSS. TCP Tahoe selalu balik ke 1.
+- **3 duplicate ACK** → fast retransmit, `ssthresh = cwnd/2` dan `cwnd = ssthresh + 3` (Reno). **Timeout** → cwnd balik ke 1 MSS. TCP Tahoe selalu balik ke 1.
 - `SampleRTT` ga diukur dari segmen yang **diretransmisi**.
 - SYN flood itu serangan yang ngabisin slot koneksi setengah jadi; mitigasinya SYN cookies.

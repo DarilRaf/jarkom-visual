@@ -43,30 +43,41 @@ describe('RSA', () => {
 })
 
 describe('TCP Reno trace', () => {
-  it('trace standar: SS 1,2,4 → CA 8,9,10 → 3 dupACK → FR 8 → CA 5', () => {
-    const r = renoTrace({ variant: 'reno', cwnd0: 1, ssthresh0: 8, rounds: 9, events: { 6: 'dup3' } })
-    expect(r.map((x) => `${x.state}${x.cwnd}/${x.ssthresh}`)).toEqual([
-      'SS1/8',
-      'SS2/8',
-      'SS4/8',
-      'CA8/8',
-      'CA9/8',
-      'CA10/8',
-      'FR8/5',
-      'CA5/5',
-      'CA6/5',
+  it('konvensi grafik slide 25: cocok persis sama kunci latihan SCeLE TCP-3 (35 ronde)', () => {
+    const r = renoTrace({
+      variant: 'reno',
+      cwnd0: 1,
+      ssthresh0: 16,
+      rounds: 35,
+      events: { 9: 'dup3', 13: 'timeout', 22: 'dup3', 26: 'timeout' },
+    })
+    expect(r.map((x) => x.cwnd)).toEqual([
+      1, 2, 4, 8, 16, 17, 18, 19, 20, 13, 14, 15, 16, 1, 2, 4, 8, 9, 10, 11, 12, 13, 9, 10, 11, 12, 1, 2, 4, 8, 9, 10, 11,
+      12, 13,
     ])
+    const phase = r.map((x) => x.state).join(' ')
+    expect(phase.split(' ').slice(0, 18).join(' ')).toBe('SS SS SS SS CA CA CA CA CA FR CA CA CA SS SS SS CA CA')
+    expect(r[29]).toMatchObject({ state: 'CA', cwnd: 8, ssthresh: 6 }) // t = 30: 4 dobel jadi 8 walau ssthresh 6
+    expect([r[2].ssthresh, r[10].ssthresh, r[19].ssthresh, r[23].ssthresh, r[31].ssthresh]).toEqual([16, 10, 8, 6, 6])
   })
 
-  it('timeout: cwnd 1, slow start berhenti di ssthresh (4 → 6, bukan 8)', () => {
-    const r = renoTrace({ variant: 'reno', cwnd0: 12, ssthresh0: 8, rounds: 6, events: { 1: 'timeout' } })
+  it('opsi FSM slide 24 (deflate): keluar fast recovery cwnd = ssthresh', () => {
+    const r = renoTrace({ variant: 'reno', cwnd0: 1, ssthresh0: 16, rounds: 11, events: { 9: 'dup3' }, deflate: true })
+    expect(r[9]).toMatchObject({ state: 'FR', cwnd: 13, ssthresh: 10 })
+    expect(r[10]).toMatchObject({ state: 'CA', cwnd: 10 })
+  })
+
+  it('opsi ssCap: slow start berhenti di ssthresh (4 → 6, bukan 8)', () => {
+    const r = renoTrace({ variant: 'reno', cwnd0: 12, ssthresh0: 8, rounds: 6, events: { 1: 'timeout' }, ssCap: true })
     expect(r.map((x) => x.cwnd)).toEqual([12, 1, 2, 4, 6, 7])
     expect(r[4].state).toBe('CA')
   })
 
-  it('Tahoe nganggep 3 dupACK kayak timeout; frSimple langsung ke ssthresh', () => {
-    const t = renoTrace({ variant: 'tahoe', cwnd0: 1, ssthresh0: 8, rounds: 8, events: { 6: 'dup3' } })
-    expect(t[6]).toMatchObject({ state: 'SS', cwnd: 1, ssthresh: 5 })
+  it('Tahoe nganggep 3 dupACK kayak timeout (kunci TCP-3: 1, 2, 4, 8, lalu CA 16)', () => {
+    const t = renoTrace({ variant: 'tahoe', cwnd0: 1, ssthresh0: 16, rounds: 14, events: { 9: 'dup3' } })
+    expect(t[9]).toMatchObject({ state: 'SS', cwnd: 1, ssthresh: 10 })
+    expect(t.slice(9).map((x) => x.cwnd)).toEqual([1, 2, 4, 8, 16])
+    expect(t[13].state).toBe('CA')
     const s = renoTrace({ variant: 'reno', cwnd0: 1, ssthresh0: 8, rounds: 8, events: { 6: 'dup3' }, frSimple: true })
     expect(s[6]).toMatchObject({ state: 'CA', cwnd: 5, ssthresh: 5 })
   })
