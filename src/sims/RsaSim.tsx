@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { Tex } from '../components/Tex'
 import { makeKeys, modPow, suggestE, type PowStep } from '../sim/rsa'
 
-const inp = 'w-20 rounded-md border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-sm text-slate-100'
-const th = 'border border-slate-700 bg-slate-800 px-2 py-1 text-left font-semibold text-slate-200'
-const td = 'border border-slate-800 px-2 py-1 font-mono text-xs'
-const card = 'rounded-lg border border-slate-800 bg-slate-900 p-4'
+const inp = 'w-20 rounded-md border-2 border-ink bg-card px-2 py-0.5 font-mono text-sm text-ink'
+const th = 'border border-ink bg-wash px-2 py-1 text-left font-semibold text-ink'
+const td = 'border border-line px-2 py-1 font-mono text-xs'
+const card = 'zine-card p-4'
 
 const PRESETS = [
   { p: 5, q: 7, e: 5, m: 12 },
@@ -18,7 +18,7 @@ type Tab = 'kunci' | 'enkripsi' | 'tanda' | 'notasi'
 function PowTable({ base, exp, n, steps }: { base: bigint; exp: bigint; n: bigint; steps: PowStep[] }) {
   return (
     <div className="overflow-x-auto">
-      <p className="mb-2 text-xs text-slate-400">
+      <p className="mb-2 text-xs text-muted">
         Square-and-multiply: tulis pangkat {exp.toString()} dalam biner ({exp.toString(2)}). Mulai dari 1, tiap bit: kuadratkan,
         kalau bitnya 1 kali {base.toString()} juga. Semua di-mod {n.toString()} biar angkanya tetap kecil.
       </p>
@@ -34,7 +34,7 @@ function PowTable({ base, exp, n, steps }: { base: bigint; exp: bigint; n: bigin
         <tbody>
           {steps.map((s, k) => (
             <tr key={k}>
-              <td className={`${td} ${s.bit === '1' ? 'text-amber-200' : 'text-slate-500'}`}>{s.bit}</td>
+              <td className={`${td} ${s.bit === '1' ? 'text-accent' : 'text-faint'}`}>{s.bit}</td>
               <td className={td}>
                 {s.before.toString()}² mod {n.toString()} = {s.squared.toString()}
               </td>
@@ -66,7 +66,7 @@ export function RsaSim() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-800 bg-slate-900/40 p-3 text-sm text-slate-300">
+      <div className="flex flex-wrap items-center gap-3 zine-card p-3 text-sm text-ink-2">
         <label className="flex items-center gap-1.5">
           p <input type="number" className={inp} value={p} onChange={num(setP)} />
         </label>
@@ -84,7 +84,7 @@ export function RsaSim() {
             <button
               key={`${x.p}-${x.q}`}
               onClick={() => (setP(x.p), setQ(x.q), setE(x.e), setM(x.m))}
-              className="rounded-md border border-slate-700 px-2 py-1 font-mono text-xs text-slate-300 hover:border-amber-300"
+              className="zine-btn bg-card px-2 py-1 font-mono text-xs text-ink-2 hover:border-ink"
             >
               p={x.p}, q={x.q}
             </button>
@@ -106,7 +106,7 @@ export function RsaSim() {
             role="tab"
             aria-selected={tab === k}
             onClick={() => setTab(k)}
-            className={`rounded-md px-3 py-1 text-sm font-semibold ${tab === k ? 'bg-amber-300 text-slate-950' : 'text-slate-300 hover:bg-slate-800'}`}
+            className={`rounded-md border-2 px-3 py-0.5 text-sm font-bold ${tab === k ? 'border-ink bg-hi text-ink shadow-[2px_2px_0_0_var(--color-ink)]' : 'border-transparent text-ink-2 hover:border-ink hover:bg-card'}`}
           >
             {label}
           </button>
@@ -114,39 +114,39 @@ export function RsaSim() {
       </div>
 
       {tab !== 'notasi' && keys.problems.length > 0 && (
-        <div className="rounded-md border border-rose-500/50 bg-rose-950/30 p-3 text-sm text-rose-200">
+        <div className="rounded-md border-2 border-ink bg-rose-100 p-3 text-sm text-rose-800">
           {keys.problems.join('. ')}.
           {keys.z > 3n && (
-            <span className="block text-rose-200/80">Pilihan e yang sah buat z = {keys.z.toString()}: {suggestE(keys.z).join(', ')}, …</span>
+            <span className="block text-rose-800">Pilihan e yang sah buat z = {keys.z.toString()}: {suggestE(keys.z).join(', ')}, …</span>
           )}
         </div>
       )}
       {tab !== 'notasi' && tab !== 'kunci' && ok && !mOk && (
-        <div className="rounded-md border border-rose-500/50 bg-rose-950/30 p-3 text-sm text-rose-200">
+        <div className="rounded-md border-2 border-ink bg-rose-100 p-3 text-sm text-rose-800">
           Pesan m harus lebih kecil dari n = {keys.n.toString()}. Pesan panjang dipecah jadi blok-blok kecil dulu.
         </div>
       )}
 
       {tab === 'kunci' && (
         <div className="grid gap-4 lg:grid-cols-2">
-          <div className={`${card} space-y-2 text-sm text-slate-300`}>
+          <div className={`${card} space-y-2 text-sm text-ink-2`}>
             <p>
-              <b className="text-slate-100">1.</b> Pilih dua prima besar (di sini kecil biar bisa dihitung tangan): p = {p}, q = {q}.
+              <b className="text-ink">1.</b> Pilih dua prima besar (di sini kecil biar bisa dihitung tangan): p = {p}, q = {q}.
             </p>
             <p>
-              <b className="text-slate-100">2.</b> <Tex>{`n = pq = ${p}\\cdot${q} = ${keys.n}`}</Tex>, dan{' '}
+              <b className="text-ink">2.</b> <Tex>{`n = pq = ${p}\\cdot${q} = ${keys.n}`}</Tex>, dan{' '}
               <Tex>{`z = (p-1)(q-1) = ${p - 1}\\cdot${q - 1} = ${keys.z}`}</Tex>.
             </p>
             <p>
-              <b className="text-slate-100">3.</b> Pilih e &lt; n yang ga punya faktor sama dengan z (relatif prima). e = {e}
+              <b className="text-ink">3.</b> Pilih e &lt; n yang ga punya faktor sama dengan z (relatif prima). e = {e}
               {ok ? ' memenuhi.' : ' belum memenuhi.'}
             </p>
             <p>
-              <b className="text-slate-100">4.</b> Cari d supaya <Tex>{`ed \\bmod z = 1`}</Tex>.
+              <b className="text-ink">4.</b> Cari d supaya <Tex>{`ed \\bmod z = 1`}</Tex>.
               {ok && (
                 <>
                   {' '}
-                  Ketemu <b className="text-amber-200">d = {keys.d!.toString()}</b>, cek: <Tex>{`${e}\\cdot${keys.d} = ${keys.e * keys.d!}`}</Tex>,
+                  Ketemu <b className="text-accent">d = {keys.d!.toString()}</b>, cek: <Tex>{`${e}\\cdot${keys.d} = ${keys.e * keys.d!}`}</Tex>,
                   dan <Tex>{`${keys.e * keys.d!} \\bmod ${keys.z} = 1`}</Tex>.
                 </>
               )}
@@ -154,10 +154,10 @@ export function RsaSim() {
             {ok && (
               <>
                 <p>
-                  <b className="text-slate-100">5.</b> Kunci publik <Tex>{`K^+ = (n, e) = (${keys.n}, ${e})`}</Tex>, kunci privat{' '}
+                  <b className="text-ink">5.</b> Kunci publik <Tex>{`K^+ = (n, e) = (${keys.n}, ${e})`}</Tex>, kunci privat{' '}
                   <Tex>{`K^- = (n, d) = (${keys.n}, ${keys.d})`}</Tex>.
                 </p>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-muted">
                   d + kz juga sah (misal {(keys.d! + keys.z).toString()}), jadi kalau buku atau soal nulis d yang beda, cek aja ed mod z = 1.
                 </p>
               </>
@@ -165,8 +165,8 @@ export function RsaSim() {
           </div>
           {ok && (
             <div className={`${card} text-sm`}>
-              <h3 className="mb-2 font-semibold text-slate-200">Nyari d pakai Extended Euclid</h3>
-              <p className="mb-2 text-xs text-slate-400">
+              <h3 className="mb-2 font-semibold text-ink">Nyari d pakai Extended Euclid</h3>
+              <p className="mb-2 text-xs text-muted">
                 Bagi z dengan e, lalu terus bagi pembagi dengan sisanya sampai sisa 0. Kolom t nyatat pembagi di baris itu sebagai
                 kelipatan e (pembagi ≡ t·e mod z). Di baris yang pembaginya 1, t itu d (kalau negatif, tambah z).
               </p>
@@ -188,7 +188,7 @@ export function RsaSim() {
                   ))}
                 </tbody>
               </table>
-              <p className="mt-2 text-xs text-slate-400">
+              <p className="mt-2 text-xs text-muted">
                 Buat angka kecil, coba-coba juga boleh: cari k sehingga (kz + 1) habis dibagi e. Di sini{' '}
                 {((keys.e * keys.d! - 1n) / keys.z).toString()}·{keys.z.toString()} + 1 = {(keys.e * keys.d!).toString()} = {e}·
                 {keys.d!.toString()}.
@@ -201,20 +201,20 @@ export function RsaSim() {
       {tab === 'enkripsi' && enc && dec && (
         <div className="grid gap-4 lg:grid-cols-2">
           <div className={`${card} space-y-3`}>
-            <h3 className="font-semibold text-slate-200">
+            <h3 className="font-semibold text-ink">
               Alice enkripsi pakai kunci publik Bob: <Tex>{`c = m^e \\bmod n`}</Tex>
             </h3>
             <PowTable base={M} exp={keys.e} n={keys.n} steps={enc.steps} />
-            <p className="font-mono text-amber-200">
+            <p className="font-mono text-accent">
               c = {m}^{e} mod {keys.n.toString()} = {enc.result.toString()}
             </p>
           </div>
           <div className={`${card} space-y-3`}>
-            <h3 className="font-semibold text-slate-200">
+            <h3 className="font-semibold text-ink">
               Bob dekripsi pakai kunci privatnya: <Tex>{`m = c^d \\bmod n`}</Tex>
             </h3>
             <PowTable base={enc.result} exp={keys.d!} n={keys.n} steps={dec.steps} />
-            <p className={`font-mono ${dec.result === M ? 'text-emerald-300' : 'text-rose-300'}`}>
+            <p className={`font-mono ${dec.result === M ? 'text-emerald-800' : 'text-rose-800'}`}>
               m = {enc.result.toString()}^{keys.d!.toString()} mod {keys.n.toString()} = {dec.result.toString()}{' '}
               {dec.result === M ? '✓ balik ke pesan asli' : '✗'}
             </p>
@@ -225,22 +225,22 @@ export function RsaSim() {
       {tab === 'tanda' && sig && ver && (
         <div className="grid gap-4 lg:grid-cols-2">
           <div className={`${card} space-y-3`}>
-            <h3 className="font-semibold text-slate-200">
+            <h3 className="font-semibold text-ink">
               Bob tanda tangan pakai kunci <i>privat</i>-nya: <Tex>{`s = K_B^-(m) = m^d \\bmod n`}</Tex>
             </h3>
             <PowTable base={M} exp={keys.d!} n={keys.n} steps={sig.steps} />
-            <p className="font-mono text-amber-200">s = {sig.result.toString()}</p>
+            <p className="font-mono text-accent">s = {sig.result.toString()}</p>
           </div>
           <div className={`${card} space-y-3`}>
-            <h3 className="font-semibold text-slate-200">
+            <h3 className="font-semibold text-ink">
               Siapa pun verifikasi pakai kunci <i>publik</i> Bob: <Tex>{`K_B^+(s) = s^e \\bmod n`}</Tex>
             </h3>
             <PowTable base={sig.result} exp={keys.e} n={keys.n} steps={ver.steps} />
-            <p className={`font-mono ${ver.result === M ? 'text-emerald-300' : 'text-rose-300'}`}>
+            <p className={`font-mono ${ver.result === M ? 'text-emerald-800' : 'text-rose-800'}`}>
               {ver.result.toString()} {ver.result === M ? '= m ✓ berarti yang nanda tangan pasti pemegang d' : '≠ m'}
             </p>
           </div>
-          <p className="text-sm text-slate-400 lg:col-span-2">
+          <p className="text-sm text-muted lg:col-span-2">
             Bisa dibolak-balik karena <Tex>{`(m^e)^d = (m^d)^e = m^{ed}`}</Tex>, dan <Tex>{`m^{ed} \\bmod n = m`}</Tex> kalau{' '}
             <Tex>{`ed \\bmod z = 1`}</Tex>. Di dunia nyata yang ditandatangani itu hash-nya, <Tex>{`K_B^-(H(m))`}</Tex>, biar
             cepat.
@@ -257,7 +257,7 @@ export function RsaSim() {
                 <th className={th}>Artinya</th>
               </tr>
             </thead>
-            <tbody className="text-slate-300">
+            <tbody className="text-ink-2">
               {(
                 [
                   ['K_B^+,\\; K_B^-', 'Kunci publik dan kunci privat milik Bob.'],
@@ -276,12 +276,12 @@ export function RsaSim() {
                   <td className={`${td} whitespace-nowrap`}>
                     <Tex>{n}</Tex>
                   </td>
-                  <td className="border border-slate-800 px-2 py-1.5">{a}</td>
+                  <td className="border border-line px-2 py-1.5">{a}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="mt-3 text-xs text-slate-400">
+          <p className="mt-3 text-xs text-muted">
             Jebakan klasik: buat <b>kerahasiaan</b> enkripsi pakai kunci publik <i>penerima</i>; buat <b>tanda tangan</b> pakai
             kunci privat <i>pengirim</i>. Kalau ketuker, pesannya bisa dibuka siapa aja atau tanda tangannya bisa dipalsukan.
           </p>

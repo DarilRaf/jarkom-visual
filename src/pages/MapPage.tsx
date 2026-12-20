@@ -21,16 +21,16 @@ export function MapPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 bg-slate-950 px-3 py-2">
-        <div className="flex gap-1" role="group" aria-label="Filter ujian">
+      <div className="flex flex-wrap items-center gap-2 border-b-2 border-ink bg-paper px-3 py-2">
+        <div className="flex overflow-hidden rounded-lg border-2 border-ink bg-card shadow-[2px_2px_0_0_var(--color-ink)]" role="group" aria-label="Filter ujian">
           {EXAMS.map((e) => (
             <button
               key={e.id}
               title={e.hint}
               aria-pressed={exam === e.id}
               onClick={() => setExam(e.id)}
-              className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
-                exam === e.id ? 'bg-amber-300 text-slate-950' : 'text-slate-300 hover:bg-slate-800'
+              className={`border-ink px-3 py-1 text-xs font-bold not-first:border-l-2 ${
+                exam === e.id ? 'bg-hi text-ink' : 'text-ink-2 hover:bg-wash'
               }`}
             >
               {e.label}
@@ -47,21 +47,21 @@ export function MapPage() {
           }}
           placeholder="Cari konsep… (Enter buka)"
           aria-label="Cari konsep"
-          className="w-48 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 text-sm text-slate-100 placeholder:text-slate-500 focus:border-amber-300 focus:outline-none"
+          className="w-52 rounded-lg border-2 border-ink bg-card px-2.5 py-1 text-sm shadow-[2px_2px_0_0_var(--color-ink)] text-ink placeholder:text-faint focus:border-ink focus:outline-none"
         />
         {filtering && (
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-muted">
             {matches.length}/{nodes.length} node
           </span>
         )}
-        <label className="ml-auto flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+        <label className="ml-auto flex cursor-pointer items-center gap-2 text-xs text-ink-2">
           <input
             type="checkbox"
             checked={showJourney}
             onChange={(ev) => setShowJourney(ev.target.checked)}
-            className="accent-amber-300"
+            className="accent-ink"
           />
-          Tampilkan alur <span className="font-semibold text-amber-300">Day in the Life</span>
+          Tampilkan alur <span className="stabilo font-bold text-ink">Day in the Life</span>
         </label>
       </div>
       <div className="relative flex-1">

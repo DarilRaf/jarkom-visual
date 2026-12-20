@@ -10,14 +10,12 @@ export function ConceptCard({ data }: NodeProps<ConceptCardNode>) {
   const { meta, selected, dimmed, linked } = data
   return (
     <div
-      className={`w-52 cursor-pointer rounded-lg border-2 px-3 py-2 shadow-lg transition ${
+      className={`w-52 cursor-pointer rounded-lg border-2 border-ink px-3 py-2 text-ink transition ${
         selected
-          ? 'border-amber-300 bg-amber-300 text-slate-950'
+          ? 'bg-hi shadow-[4px_4px_0_0_var(--color-ink)]'
           : linked
-            ? 'border-sky-400 bg-slate-900 text-slate-100 hover:bg-slate-800'
-            : meta.journey !== undefined
-              ? 'border-amber-300/70 bg-slate-900 text-slate-100 hover:border-amber-300 hover:bg-slate-800'
-              : 'border-slate-600 bg-slate-900 text-slate-100 hover:border-amber-300 hover:bg-slate-800'
+            ? 'bg-sky-100 shadow-[3px_3px_0_0_var(--color-ink)]'
+            : 'bg-card shadow-[2px_2px_0_0_var(--color-ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_0_var(--color-ink)]'
       } ${dimmed ? 'opacity-25' : ''}`}
     >
       <Handle id="top" type="target" position={Position.Top} className={hidden} />
@@ -32,20 +30,20 @@ export function ConceptCard({ data }: NodeProps<ConceptCardNode>) {
         {meta.journey !== undefined && (
           <span
             className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-              selected ? 'bg-slate-950 text-amber-300' : 'bg-amber-300 text-slate-950'
+              selected ? 'bg-card text-ink ring-2 ring-ink' : 'bg-ink text-hi'
             }`}
             title="Urutan di alur Day in the Life"
           >
             {meta.journey}
           </span>
         )}
-        <span className="font-semibold">{meta.title}</span>
+        <span className="font-display leading-tight font-bold">{meta.title}</span>
         <span className="ml-auto flex gap-1">
           {meta.exam.map((e) => (
             <span
               key={e}
-              className={`rounded px-1 text-[10px] font-bold ${
-                selected ? 'bg-slate-950/15' : e === 'UAS' ? 'bg-rose-500/20 text-rose-300' : 'bg-sky-500/20 text-sky-300'
+              className={`rounded border border-ink px-1 font-mono text-[9px] font-bold ${
+                e === 'UAS' ? 'bg-rose-100' : 'bg-sky-100'
               }`}
             >
               {e}
@@ -53,7 +51,7 @@ export function ConceptCard({ data }: NodeProps<ConceptCardNode>) {
           ))}
         </span>
       </div>
-      <p className={`mt-1 line-clamp-2 text-xs ${selected ? 'text-slate-800' : 'text-slate-400'}`}>{meta.summary}</p>
+      <p className={`mt-1 line-clamp-2 text-xs ${selected ? 'text-ink' : 'text-ink-2'}`}>{meta.summary}</p>
     </div>
   )
 }

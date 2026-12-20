@@ -44,18 +44,18 @@ export function Stepper({ index, count, onChange, label, caption, speed = 1200 }
   }, [count, onChange])
 
   const btn =
-    'rounded-md border border-slate-700 px-2.5 py-1 text-sm text-slate-200 hover:border-amber-300 disabled:opacity-30 disabled:hover:border-slate-700'
+    'zine-btn px-2.5 py-1 text-sm text-ink disabled:opacity-30 disabled:shadow-none'
   return (
-    <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-3">
+    <div className="zine-card p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <button className={btn} onClick={() => onChange(0)} disabled={index === 0} aria-label="Ke awal">
+        <button className={`${btn} bg-card`} onClick={() => onChange(0)} disabled={index === 0} aria-label="Ke awal">
           ⏮
         </button>
-        <button className={btn} onClick={() => onChange(index - 1)} disabled={index === 0} aria-label="Langkah sebelumnya">
+        <button className={`${btn} bg-card`} onClick={() => onChange(index - 1)} disabled={index === 0} aria-label="Langkah sebelumnya">
           ◀
         </button>
         <button
-          className={`${btn} min-w-16 font-semibold ${playing ? 'border-amber-300 text-amber-200' : ''}`}
+          className={`${btn} min-w-16 font-semibold ${playing ? 'bg-hi' : 'bg-card'}`}
           onClick={() => {
             if (!playing && index >= count - 1) onChange(0)
             setPlaying((p) => !p)
@@ -63,14 +63,14 @@ export function Stepper({ index, count, onChange, label, caption, speed = 1200 }
         >
           {playing ? '❚❚ Jeda' : '▶ Putar'}
         </button>
-        <button className={btn} onClick={() => onChange(index + 1)} disabled={index >= count - 1} aria-label="Langkah berikutnya">
+        <button className={`${btn} bg-card`} onClick={() => onChange(index + 1)} disabled={index >= count - 1} aria-label="Langkah berikutnya">
           ▶
         </button>
-        <button className={btn} onClick={() => onChange(count - 1)} disabled={index >= count - 1} aria-label="Ke akhir">
+        <button className={`${btn} bg-card`} onClick={() => onChange(count - 1)} disabled={index >= count - 1} aria-label="Ke akhir">
           ⏭
         </button>
-        <span className="ml-1 text-sm text-slate-400">
-          {label ?? 'Langkah'} <span className="text-slate-500">({index + 1}/{count})</span>
+        <span className="ml-1 text-sm text-muted">
+          {label ?? 'Langkah'} <span className="text-faint">({index + 1}/{count})</span>
         </span>
         <input
           type="range"
@@ -78,11 +78,11 @@ export function Stepper({ index, count, onChange, label, caption, speed = 1200 }
           max={Math.max(0, count - 1)}
           value={index}
           onChange={(e) => onChange(Number(e.target.value))}
-          className="ml-auto w-32 accent-amber-300 sm:w-48"
+          className="ml-auto w-32 accent-ink sm:w-48"
           aria-label="Geser langkah"
         />
       </div>
-      {caption && <p className="mt-2 text-sm leading-relaxed text-slate-200">{caption}</p>}
+      {caption && <p className="mt-2 text-sm leading-relaxed text-ink">{caption}</p>}
     </div>
   )
 }

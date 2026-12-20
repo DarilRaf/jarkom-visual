@@ -1,12 +1,117 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/figtree/wght-italic.css';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource/caveat/600.css';
+
+/*
+ * Tema "zine buku catatan": kertas krem, tinta hitam, stabilo kuning,
+ * border tinta tebal + bayangan keras (tanpa blur). Warna per layer pastel.
+ */
+@theme {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-hand: 'Caveat', cursive;
+
+  --color-paper: #f5efe2;
+  --color-card: #fffcf4;
+  --color-wash: #ece4d3;
+  --color-ink: #1c1a17;
+  --color-ink-2: #36322b;
+  --color-muted: #5f584b;
+  --color-faint: #7a7262;
+  --color-line: #d6cbb6;
+  --color-hi: #ffd43b;
+  --color-hi-soft: #fff0b3;
+  --color-accent: #c2410c;
+
+  /* warna lane per layer */
+  --color-l-app: #ffd5df;
+  --color-l-transport: #ffe6a8;
+  --color-l-netdata: #c7eed8;
+  --color-l-netctrl: #cfe1ff;
+  --color-l-link: #e2d3ff;
+  --color-l-phys: #e6dfd1;
+  --color-l-sec: #ffcdbd;
+
+  --shadow-hard: 3px 3px 0 0 var(--color-ink);
+  --shadow-hard-sm: 2px 2px 0 0 var(--color-ink);
+  --shadow-hard-lg: 5px 5px 0 0 var(--color-ink);
+}
 
 :root {
-  color-scheme: dark;
-  font-family: ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
 }
 
 body {
   margin: 0;
+  background-color: var(--color-paper);
+  /* titik-titik kertas catatan */
+  background-image: radial-gradient(color-mix(in oklab, var(--color-ink) 13%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+::selection {
+  background: var(--color-hi);
+  color: var(--color-ink);
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer components {
+  /* stabilo: highlight miring kayak coretan marker */
+  .stabilo {
+    background: linear-gradient(100deg, transparent 0 1%, var(--color-hi) 1% 98%, transparent 98%) no-repeat 0 70% / 100% 55%;
+    padding: 0 0.08em;
+  }
+
+  /* kartu zine: border tinta + bayangan keras, naik dikit pas hover */
+  .zine-card {
+    background: var(--color-card);
+    border: 2px solid var(--color-ink);
+    border-radius: 10px;
+    box-shadow: var(--shadow-hard);
+  }
+  a.zine-card,
+  button.zine-card {
+    transition:
+      transform 120ms ease,
+      box-shadow 120ms ease;
+  }
+  a.zine-card:hover,
+  button.zine-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-hard-lg);
+  }
+
+  .zine-btn {
+    border: 2px solid var(--color-ink);
+    border-radius: 8px;
+    box-shadow: var(--shadow-hard-sm);
+    font-weight: 700;
+    transition:
+      transform 100ms ease,
+      box-shadow 100ms ease;
+  }
+  .zine-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--shadow-hard);
+  }
+  .zine-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
 }
 
 /* KaTeX display math jangan nabrak lebar panel */
@@ -18,4 +123,25 @@ body {
 
 .react-flow__node-lane {
   pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zine-card,
+  .zine-btn {
+    transition: none !important;
+  }
+}
+
+/* React Flow default-nya ngikut tema OS; paksa terang biar nyatu sama kertas */
+.react-flow {
+  color-scheme: light;
+  --xy-background-color: transparent;
+  --xy-controls-button-background-color: var(--color-card);
+  --xy-controls-button-border-color: var(--color-ink);
+}
+.react-flow__controls {
+  border: 2px solid var(--color-ink);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: var(--shadow-hard-sm);
 }

@@ -4,9 +4,9 @@ import { BROADCAST, simulate, type HopFrame, type Packet } from '../sim/hop'
 import { HOP_TOPOLOGY } from '../sim/presets'
 
 const T = HOP_TOPOLOGY
-const sel = 'rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-sm text-slate-100'
-const th = 'border border-slate-700 bg-slate-800 px-2 py-1 text-left font-semibold text-slate-200'
-const td = 'border border-slate-800 px-2 py-1 font-mono text-xs'
+const sel = 'rounded-md border-2 border-ink bg-card px-2 py-0.5 text-sm text-ink'
+const th = 'border border-ink bg-wash px-2 py-1 text-left font-semibold text-ink'
+const td = 'border border-line px-2 py-1 font-mono text-xs'
 
 type Kind = 'host' | 'switch' | 'router'
 const DEVICES: Record<string, { x: number; y: number; kind: Kind }> = {
@@ -52,17 +52,17 @@ function TopologyView({ frame, step }: { frame: HopFrame; step: number }) {
   useEffect(() => {
     svg.current?.querySelectorAll('animateMotion').forEach((a) => (a as SVGAnimationElement).beginElement?.())
   }, [step])
-  const color = frame.kind === 'data' ? '#fcd34d' : '#38bdf8'
+  const color = frame.kind === 'data' ? '#f59f00' : '#0369a1'
 
   return (
     <svg ref={svg} viewBox="-4 -2 128 66" className="w-full" role="img" aria-label="Topologi hop-by-hop">
       {/* zona subnet */}
-      <rect x={0} y={4} width={38} height={56} rx={3} fill="#0c4a6e22" stroke="#0c4a6e" strokeWidth={0.3} />
-      <text x={2} y={8} fontSize={2.6} fill="#7dd3fc">LAN-A 192.168.1.0/24 (privat)</text>
-      <rect x={50} y={20} width={20} height={20} rx={3} fill="#33415522" stroke="#334155" strokeWidth={0.3} />
-      <text x={60} y={18.5} textAnchor="middle" fontSize={2.4} fill="#94a3b8">WAN 203.0.113.0/24</text>
-      <rect x={82} y={4} width={38} height={56} rx={3} fill="#3f621222" stroke="#3f6212" strokeWidth={0.3} />
-      <text x={84} y={8} fontSize={2.6} fill="#bef264">LAN-B 198.51.100.0/24</text>
+      <rect x={0} y={4} width={38} height={56} rx={3} fill="#0369a11a" stroke="#0369a1" strokeWidth={0.3} />
+      <text x={2} y={8} fontSize={2.6} fill="#075985">LAN-A 192.168.1.0/24 (privat)</text>
+      <rect x={50} y={20} width={20} height={20} rx={3} fill="#1c1a170d" stroke="#b9af9b" strokeWidth={0.3} />
+      <text x={60} y={18.5} textAnchor="middle" fontSize={2.4} fill="#5f584b">WAN 203.0.113.0/24</text>
+      <rect x={82} y={4} width={38} height={56} rx={3} fill="#4d7c0f1a" stroke="#4d7c0f" strokeWidth={0.3} />
+      <text x={84} y={8} fontSize={2.6} fill="#3f6212">LAN-B 198.51.100.0/24</text>
 
       {LINKS.map(([a, b]) => {
         const on = used.has([a, b].sort().join('|'))
@@ -73,7 +73,7 @@ function TopologyView({ frame, step }: { frame: HopFrame; step: number }) {
             y1={DEVICES[a].y}
             x2={DEVICES[b].x}
             y2={DEVICES[b].y}
-            stroke={on ? color : '#334155'}
+            stroke={on ? color : '#b9af9b'}
             strokeWidth={on ? 0.9 : 0.5}
           />
         )
@@ -81,23 +81,23 @@ function TopologyView({ frame, step }: { frame: HopFrame; step: number }) {
 
       {Object.entries(DEVICES).map(([id, d]) => {
         const on = active.has(id) || at === id
-        const stroke = at === id ? (frame.kind === 'drop' ? '#f43f5e' : '#4ade80') : on ? color : '#64748b'
+        const stroke = at === id ? (frame.kind === 'drop' ? '#e11d48' : '#15803d') : on ? color : '#7a7262'
         const nic = T.nics.filter((n) => n.device === id)
         return (
           <g key={id}>
             {d.kind === 'router' ? (
-              <circle cx={d.x} cy={d.y} r={4.5} fill="#0f172a" stroke={stroke} strokeWidth={0.7} />
+              <circle cx={d.x} cy={d.y} r={4.5} fill="#fffcf4" stroke={stroke} strokeWidth={0.7} />
             ) : d.kind === 'switch' ? (
-              <rect x={d.x - 4.5} y={d.y - 2.5} width={9} height={5} rx={1} fill="#0f172a" stroke={stroke} strokeWidth={0.7} />
+              <rect x={d.x - 4.5} y={d.y - 2.5} width={9} height={5} rx={1} fill="#fffcf4" stroke={stroke} strokeWidth={0.7} />
             ) : (
-              <rect x={d.x - 4} y={d.y - 3} width={8} height={6} rx={1} fill="#0f172a" stroke={stroke} strokeWidth={0.7} />
+              <rect x={d.x - 4} y={d.y - 3} width={8} height={6} rx={1} fill="#fffcf4" stroke={stroke} strokeWidth={0.7} />
             )}
-            <text x={d.x} y={d.y + 1} textAnchor="middle" fontSize={2.6} fontWeight={700} fill="#f1f5f9">
+            <text x={d.x} y={d.y + 1} textAnchor="middle" fontSize={2.6} fontWeight={700} fill="#1c1a17">
               {id}
             </text>
             {d.kind === 'host' &&
               nic.map((n) => (
-                <text key={n.id} x={d.x} y={d.y + 6} textAnchor="middle" fontSize={2.1} fill="#94a3b8">
+                <text key={n.id} x={d.x} y={d.y + 6} textAnchor="middle" fontSize={2.1} fill="#5f584b">
                   {n.ip}
                 </text>
               ))}
@@ -109,7 +109,7 @@ function TopologyView({ frame, step }: { frame: HopFrame; step: number }) {
                   y={d.y + (k === 0 ? -6 : 9)}
                   textAnchor={k === 0 ? 'end' : 'start'}
                   fontSize={2}
-                  fill="#94a3b8"
+                  fill="#5f584b"
                 >
                   {n.id.split('.')[1]} {n.ip}
                 </text>
@@ -146,43 +146,43 @@ function FrameCard({ f }: { f: HopFrame }) {
   }
   const tone =
     f.kind === 'drop'
-      ? 'border-rose-500/60 bg-rose-950/30'
+      ? 'border-rose-600 bg-rose-100'
       : f.kind === 'deliver'
-        ? 'border-emerald-500/60 bg-emerald-950/30'
+        ? 'border-emerald-600 bg-emerald-100'
         : f.kind === 'data'
-          ? 'border-amber-300/50 bg-slate-900'
-          : 'border-sky-500/50 bg-sky-950/30'
+          ? 'border-ink bg-card'
+          : 'border-sky-600 bg-sky-100'
   return (
     <div className={`rounded-lg border p-3 ${tone}`}>
       <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
-        <span className="font-semibold text-slate-100">{kindLabel[f.kind]}</span>
-        <span className="rounded bg-slate-800 px-1.5 text-xs text-slate-300">{f.leg === 'request' ? 'request' : 'balasan'}</span>
-        {f.subnet && <span className="text-xs text-slate-400">di {f.subnet}</span>}
+        <span className="font-semibold text-ink">{kindLabel[f.kind]}</span>
+        <span className="rounded bg-wash px-1.5 text-xs text-ink-2">{f.leg === 'request' ? 'request' : 'balasan'}</span>
+        {f.subnet && <span className="text-xs text-muted">di {f.subnet}</span>}
       </div>
       {(f.srcMac || f.packet) && (
         <div className="space-y-1 font-mono text-xs">
           {f.srcMac && (
-            <div className="rounded bg-sky-500/10 px-2 py-1 text-sky-200">
-              L2 · MAC src {f.srcMac} <span className="text-slate-500">({nameOfMac(f.srcMac)})</span> → dst {f.dstMac}{' '}
-              <span className="text-slate-500">({nameOfMac(f.dstMac)})</span>
+            <div className="rounded bg-sky-100 px-2 py-1 text-sky-800">
+              L2 · MAC src {f.srcMac} <span className="text-faint">({nameOfMac(f.srcMac)})</span> → dst {f.dstMac}{' '}
+              <span className="text-faint">({nameOfMac(f.dstMac)})</span>
             </div>
           )}
           {f.kind.startsWith('arp') && (
-            <div className="rounded bg-slate-800 px-2 py-1 text-slate-300">ARP · tanya/jawab IP {f.arpTarget}</div>
+            <div className="rounded bg-wash px-2 py-1 text-ink-2">ARP · tanya/jawab IP {f.arpTarget}</div>
           )}
           {f.packet && (
-            <div className="rounded bg-amber-300/10 px-2 py-1 text-amber-100">
+            <div className="rounded bg-hi-soft px-2 py-1 text-accent">
               L3 · IP src {pk(f.packet)} → dst {pk(f.packet, 'dst')} · TTL {f.packet.ttl}
             </div>
           )}
           {f.nat && (
-            <div className="rounded bg-fuchsia-500/10 px-2 py-1 text-fuchsia-200">
+            <div className="rounded bg-fuchsia-100 px-2 py-1 text-fuchsia-800">
               NAT · {f.nat.before} → {f.nat.after}
             </div>
           )}
         </div>
       )}
-      <p className="mt-2 text-sm leading-relaxed text-slate-200">{f.note}</p>
+      <p className="mt-2 text-sm leading-relaxed text-ink">{f.note}</p>
     </div>
   )
 }
@@ -203,7 +203,7 @@ export function HopByHopSim() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-800 bg-slate-900/40 p-3 text-sm text-slate-300">
+      <div className="flex flex-wrap items-center gap-3 zine-card p-3 text-sm text-ink-2">
         <label className="flex items-center gap-1.5">
           Dari
           <select
@@ -235,19 +235,19 @@ export function HopByHopSim() {
           { v: withReply, set: setWithReply, label: 'Sertakan balasan' },
         ].map((o) => (
           <label key={o.label} className="flex items-center gap-1.5">
-            <input type="checkbox" className="accent-amber-300" checked={o.v} onChange={(e) => (o.set(e.target.checked), reset())} />
+            <input type="checkbox" className="accent-ink" checked={o.v} onChange={(e) => (o.set(e.target.checked), reset())} />
             {o.label}
           </label>
         ))}
       </div>
-      <p className="text-sm text-slate-400">
+      <p className="text-sm text-muted">
         Coba: H1 → H2 (satu subnet), H1 → SRV dengan dan tanpa NAT, lalu H3 → H1 waktu NAT nyala. Tanpa NAT, R2 dianggap
         punya rute statis ke LAN-A.
       </p>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
         <div className="space-y-3">
-          <div className="rounded-lg border border-slate-800 bg-slate-950 p-2">
+          <div className="zine-card p-2">
             <TopologyView frame={f} step={i} />
           </div>
           <Stepper
@@ -262,9 +262,9 @@ export function HopByHopSim() {
           <FrameCard f={f} />
           {natOn && (
             <div>
-              <h3 className="mb-1 text-sm font-semibold text-slate-300">NAT table R1</h3>
+              <h3 className="mb-1 text-sm font-semibold text-ink-2">NAT table R1</h3>
               {result.natTable.length === 0 || !result.frames.slice(0, i + 1).some((x) => x.nat) ? (
-                <p className="text-xs text-slate-500">(masih kosong)</p>
+                <p className="text-xs text-faint">(masih kosong)</p>
               ) : (
                 <table className="border-collapse">
                   <thead>
@@ -289,7 +289,7 @@ export function HopByHopSim() {
       </div>
 
       <div className="overflow-x-auto">
-        <h3 className="mb-1 text-sm font-semibold text-slate-300">Log per hop (format jawaban soal hop-by-hop)</h3>
+        <h3 className="mb-1 text-sm font-semibold text-ink-2">Log per hop (format jawaban soal hop-by-hop)</h3>
         <table className="w-full border-collapse">
           <thead>
             <tr>
@@ -306,25 +306,25 @@ export function HopByHopSim() {
           <tbody>
             {log.map((x, k) => {
               const prev = log[k - 1]
-              const chg = (a?: string, b?: string) => (prev && prev.leg === x.leg && a !== b ? 'text-amber-200 font-bold' : 'text-slate-300')
+              const chg = (a?: string, b?: string) => (prev && prev.leg === x.leg && a !== b ? 'text-accent font-bold' : 'text-ink-2')
               return (
-                <tr key={k} className={x === f ? 'bg-slate-800/60' : ''}>
+                <tr key={k} className={x === f ? 'bg-wash' : ''}>
                   <td className={td}>{k + 1}</td>
                   <td className={td}>{x.leg === 'request' ? 'req' : 'balas'}</td>
                   <td className={td}>
                     {devOf(x.from)} → {devOf(x.to[0])}
                   </td>
-                  <td className={`${td} text-slate-300`}>{nameOfMac(x.srcMac)}</td>
-                  <td className={`${td} text-slate-300`}>{nameOfMac(x.dstMac)}</td>
+                  <td className={`${td} text-ink-2`}>{nameOfMac(x.srcMac)}</td>
+                  <td className={`${td} text-ink-2`}>{nameOfMac(x.dstMac)}</td>
                   <td className={`${td} ${chg(pk(x.packet), pk(prev?.packet))}`}>{pk(x.packet)}</td>
                   <td className={`${td} ${chg(pk(x.packet, 'dst'), pk(prev?.packet, 'dst'))}`}>{pk(x.packet, 'dst')}</td>
-                  <td className={`${td} text-slate-300`}>{x.packet?.ttl}</td>
+                  <td className={`${td} text-ink-2`}>{x.packet?.ttl}</td>
                 </tr>
               )
             })}
           </tbody>
         </table>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-faint">
           MAC selalu ganti tiap link (hop-by-hop). IP cuma berubah di NAT (kuning). Switch ga kelihatan di tabel karena ga
           punya alamat dan ga nyentuh frame.
         </p>

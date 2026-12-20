@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Stepper } from '../components/Stepper'
 import { crcReceiver, crcSender, flipBits, isBits } from '../sim/crc'
 
-const inp = 'rounded-md border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-sm text-slate-100'
+const inp = 'rounded-md border-2 border-ink bg-card px-2 py-0.5 font-mono text-sm text-ink'
 
 const PRESETS = [
   { d: '101110', g: '1001' },
@@ -16,34 +16,34 @@ function LongDivision({ dividend, rows, upto, g }: { dividend: string; rows: Ret
   const q = shown.map((r) => r.qbit).join('')
   const pad = (n: number) => '\u00a0'.repeat(n)
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-950 p-3 font-mono text-sm leading-6">
-      <div className="text-slate-400">
+    <div className="overflow-x-auto zine-card p-3 font-mono text-sm leading-6">
+      <div className="text-muted">
         {pad(g.length + 3 + g.length - 1)}
-        <span className="text-emerald-300">{q}</span>
-        <span className="text-slate-600">{'·'.repeat(rows.length - shown.length)}</span>
-        <span className="ml-3 text-xs text-slate-500">← hasil bagi (ga dipakai)</span>
+        <span className="text-emerald-800">{q}</span>
+        <span className="text-faint">{'·'.repeat(rows.length - shown.length)}</span>
+        <span className="ml-3 text-xs text-faint">← hasil bagi (ga dipakai)</span>
       </div>
       <div>
-        <span className="text-sky-300">{g}</span> ) <span className="text-slate-100">{dividend}</span>
+        <span className="text-sky-800">{g}</span> ) <span className="text-ink">{dividend}</span>
       </div>
       {shown.map((r, k) => {
         const last = k === shown.length - 1
         return (
-          <div key={r.pos} className={last ? 'rounded bg-slate-800/60' : ''}>
-            <div className="text-slate-300">
+          <div key={r.pos} className={last ? 'rounded bg-wash' : ''}>
+            <div className="text-ink-2">
               {pad(g.length + 3 + r.pos)}
               {r.window}
             </div>
-            <div className={r.qbit === '1' ? 'text-sky-300' : 'text-slate-500'}>
+            <div className={r.qbit === '1' ? 'text-sky-800' : 'text-faint'}>
               {pad(g.length + 1 + r.pos)}⊕ {r.divisor}
-              {last && <span className="ml-3 font-sans text-xs text-slate-400">{r.qbit === '1' ? 'bit depan 1 → XOR dengan G' : 'bit depan 0 → XOR dengan 0000'}</span>}
+              {last && <span className="ml-3 font-sans text-xs text-muted">{r.qbit === '1' ? 'bit depan 1 → XOR dengan G' : 'bit depan 0 → XOR dengan 0000'}</span>}
             </div>
-            <div className="text-amber-200">
+            <div className="text-accent">
               {pad(g.length + 3 + r.pos)}
-              <span className="text-slate-600">{r.result[0]}</span>
+              <span className="text-faint">{r.result[0]}</span>
               {r.result.slice(1)}
               {k < shown.length - 1 || shown.length < rows.length ? (
-                <span className="text-slate-500">{dividend[r.pos + g.length] ? ` ↓${dividend[r.pos + g.length]}` : ''}</span>
+                <span className="text-faint">{dividend[r.pos + g.length] ? ` ↓${dividend[r.pos + g.length]}` : ''}</span>
               ) : null}
             </div>
           </div>
@@ -70,7 +70,7 @@ export function CrcSim() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-800 bg-slate-900/40 p-3 text-sm text-slate-300">
+      <div className="flex flex-wrap items-center gap-3 zine-card p-3 text-sm text-ink-2">
         <label className="flex items-center gap-1.5">
           D (data)
           <input className={`${inp} w-44`} value={d} onChange={(e) => (setD(e.target.value.trim()), setIndex(0), setFlips([]))} />
@@ -84,7 +84,7 @@ export function CrcSim() {
             <button
               key={p.d + p.g}
               onClick={() => (setD(p.d), setG(p.g), setIndex(0), setFlips([]))}
-              className="rounded-md border border-slate-700 px-2 py-1 font-mono text-xs text-slate-300 hover:border-amber-300"
+              className="zine-btn bg-card px-2 py-1 font-mono text-xs text-ink-2 hover:border-ink"
             >
               {p.d} / {p.g}
             </button>
@@ -97,7 +97,7 @@ export function CrcSim() {
               role="tab"
               aria-selected={mode === m}
               onClick={() => (setMode(m), setIndex(0))}
-              className={`rounded-md px-3 py-1 font-semibold ${mode === m ? 'bg-amber-300 text-slate-950' : 'text-slate-300 hover:bg-slate-800'}`}
+              className={`rounded-md border-2 px-3 py-0.5 font-bold ${mode === m ? 'border-ink bg-hi text-ink shadow-[2px_2px_0_0_var(--color-ink)]' : 'border-transparent text-ink-2 hover:border-ink hover:bg-card'}`}
             >
               {m === 'kirim' ? 'Pengirim (hitung R)' : 'Penerima (cek)'}
             </button>
@@ -106,7 +106,7 @@ export function CrcSim() {
       </div>
 
       {!valid || !sender || !res ? (
-        <p className="rounded-md border border-rose-500/50 bg-rose-950/30 p-3 text-sm text-rose-200">
+        <p className="rounded-md border-2 border-ink bg-rose-100 p-3 text-sm text-rose-800">
           D dan G harus berisi 0/1 aja, G minimal 2 bit dan diawali 1. Biar muat di layar: D maksimal 24 bit, G maksimal 9 bit.
         </p>
       ) : (
@@ -127,27 +127,27 @@ export function CrcSim() {
           </div>
           <div className="min-w-0 space-y-3">
             {mode === 'kirim' ? (
-              <div className="space-y-2 rounded-lg border border-slate-800 bg-slate-900 p-3 text-sm">
-                <div className="font-mono text-slate-300">
+              <div className="space-y-2 zine-card p-3 text-sm">
+                <div className="font-mono text-ink-2">
                   D·2<sup>r</sup> = {d}
-                  <span className="text-slate-500">{'0'.repeat(r)}</span>
+                  <span className="text-faint">{'0'.repeat(r)}</span>
                 </div>
                 {done ? (
                   <>
-                    <div className="font-mono text-amber-200">R = {sender.remainder}</div>
-                    <div className="font-mono text-slate-200">
+                    <div className="font-mono text-accent">R = {sender.remainder}</div>
+                    <div className="font-mono text-ink">
                       Dikirim &lt;D,R&gt; = {d}
-                      <span className="text-amber-200">{sender.remainder}</span>
+                      <span className="text-accent">{sender.remainder}</span>
                     </div>
-                    <p className="text-slate-400">R selalu {r} bit (sisa bagi selalu lebih pendek dari G). Kalau sisanya pendek, tambah nol di depan.</p>
+                    <p className="text-muted">R selalu {r} bit (sisa bagi selalu lebih pendek dari G). Kalau sisanya pendek, tambah nol di depan.</p>
                   </>
                 ) : (
-                  <p className="text-slate-400">Lanjut sampai langkah terakhir buat lihat R.</p>
+                  <p className="text-muted">Lanjut sampai langkah terakhir buat lihat R.</p>
                 )}
               </div>
             ) : (
-              <div className="space-y-2 rounded-lg border border-slate-800 bg-slate-900 p-3 text-sm">
-                <div className="text-slate-300">Klik bit buat bikin error di jalan:</div>
+              <div className="space-y-2 zine-card p-3 text-sm">
+                <div className="text-ink-2">Klik bit buat bikin error di jalan:</div>
                 <div className="flex flex-wrap gap-0.5 font-mono">
                   {[...received].map((b, k) => (
                     <button
@@ -155,11 +155,11 @@ export function CrcSim() {
                       onClick={() => (setFlips((f) => (f.includes(k) ? f.filter((x) => x !== k) : [...f, k])), setIndex(0))}
                       className={`h-7 w-6 rounded border text-sm ${
                         flips.includes(k)
-                          ? 'border-rose-400 bg-rose-500/20 text-rose-200'
+                          ? 'border-rose-600 bg-rose-100 text-rose-800'
                           : k >= d.length
-                            ? 'border-slate-700 text-amber-200'
-                            : 'border-slate-700 text-slate-100'
-                      } hover:border-amber-300`}
+                            ? 'border-ink text-accent'
+                            : 'border-ink text-ink'
+                      } hover:border-ink`}
                       title={k >= d.length ? 'bit R' : 'bit D'}
                     >
                       {b}
@@ -168,16 +168,16 @@ export function CrcSim() {
                 </div>
                 {done &&
                   (receiver!.ok ? (
-                    <p className={`rounded p-2 ${flips.length ? 'bg-amber-500/15 text-amber-200' : 'bg-emerald-500/15 text-emerald-200'}`}>
+                    <p className={`rounded p-2 ${flips.length ? 'bg-hi-soft text-accent' : 'bg-emerald-100 text-emerald-800'}`}>
                       Sisa = {receiver!.remainder} → dianggap benar.
                       {flips.length > 0 && ' Padahal ada bit yang dibalik! Pola error-nya kebetulan kelipatan G, jadi lolos. Ini batas CRC.'}
                     </p>
                   ) : (
-                    <p className="rounded bg-rose-500/15 p-2 text-rose-200">Sisa = {receiver!.remainder} ≠ 0 → error ketahuan, frame dibuang.</p>
+                    <p className="rounded bg-rose-100 p-2 text-rose-800">Sisa = {receiver!.remainder} ≠ 0 → error ketahuan, frame dibuang.</p>
                   ))}
               </div>
             )}
-            <div className="rounded-lg border border-slate-800 p-3 text-xs leading-relaxed text-slate-400">
+            <div className="rounded-lg border-2 border-dashed border-ink/35 p-3 text-xs leading-relaxed text-muted">
               Ingat: XOR itu tambah/kurang tanpa carry (1⊕1 = 0, 1⊕0 = 1). CRC dengan G sepanjang r+1 bit pasti nangkep
               semua burst error yang panjangnya ≤ r bit. Ethernet pakai CRC-32 (G 33 bit).
             </div>

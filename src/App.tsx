@@ -9,7 +9,7 @@ import { MapPage } from './pages/MapPage'
 export default function App() {
   return (
     <HashRouter>
-      <div className="flex h-dvh flex-col bg-slate-950 text-slate-100">
+      <div className="flex h-dvh flex-col bg-paper text-ink">
         <Header />
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           <Routes>

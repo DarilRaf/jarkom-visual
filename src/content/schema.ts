@@ -5,13 +5,13 @@
  */
 
 export const LAYERS = [
-  { id: 'app', name: 'Application', hint: 'HTTP, DNS, CDN, QUIC' },
-  { id: 'transport', name: 'Transport', hint: 'UDP, TCP, socket' },
-  { id: 'network-data', name: 'Network · Data Plane', hint: 'IP, forwarding, DHCP, NAT' },
-  { id: 'network-control', name: 'Network · Control Plane', hint: 'LS, DV, OSPF, BGP, SDN' },
-  { id: 'link', name: 'Link', hint: 'MAC, ARP, Ethernet, switch, VLAN' },
-  { id: 'physical', name: 'Physical & Dasar', hint: 'media, switching, delay, layering' },
-  { id: 'security', name: 'Security (lintas layer)', hint: 'kripto, TLS, IPsec, firewall' },
+  { id: 'app', name: 'Application', hint: 'HTTP, DNS, CDN, QUIC', bg: 'bg-l-app', short: 'App' },
+  { id: 'transport', name: 'Transport', hint: 'UDP, TCP, socket', bg: 'bg-l-transport', short: 'Transport' },
+  { id: 'network-data', name: 'Network · Data Plane', hint: 'IP, forwarding, DHCP, NAT', bg: 'bg-l-netdata', short: 'Network (data)' },
+  { id: 'network-control', name: 'Network · Control Plane', hint: 'LS, DV, OSPF, BGP, SDN', bg: 'bg-l-netctrl', short: 'Network (control)' },
+  { id: 'link', name: 'Link', hint: 'MAC, ARP, Ethernet, switch, VLAN', bg: 'bg-l-link', short: 'Link' },
+  { id: 'physical', name: 'Physical & Dasar', hint: 'media, switching, delay, layering', bg: 'bg-l-phys', short: 'Physical' },
+  { id: 'security', name: 'Security (lintas layer)', hint: 'kripto, TLS, IPsec, firewall', bg: 'bg-l-sec', short: 'Security' },
 ] as const
 
 export type LayerId = (typeof LAYERS)[number]['id']

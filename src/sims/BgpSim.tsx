@@ -3,9 +3,9 @@ import { Stepper } from '../components/Stepper'
 import { BGP_TOPO, runBgp } from '../sim/bgp'
 
 const T = BGP_TOPO
-const sel = 'rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-sm text-slate-100'
-const th = 'border border-slate-700 bg-slate-800 px-2 py-1 text-left font-semibold text-slate-200'
-const td = 'border border-slate-800 px-2 py-1 font-mono text-xs'
+const sel = 'rounded-md border-2 border-ink bg-card px-2 py-0.5 text-sm text-ink'
+const th = 'border border-ink bg-wash px-2 py-1 text-left font-semibold text-ink'
+const td = 'border border-line px-2 py-1 font-mono text-xs'
 const REL_LABEL = { customer: 'customer', peer: 'peer', provider: 'provider', self: 'sendiri' } as const
 
 export function BgpSim() {
@@ -23,7 +23,7 @@ export function BgpSim() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-800 bg-slate-900/40 p-3 text-sm text-slate-300">
+      <div className="flex flex-wrap items-center gap-3 zine-card p-3 text-sm text-ink-2">
         <label className="flex items-center gap-1.5">
           Prefix asal (origin)
           <select className={sel} value={origin} onChange={(e) => (setOrigin(e.target.value), reset())}>
@@ -35,11 +35,11 @@ export function BgpSim() {
           </select>
         </label>
         <label className="flex items-center gap-1.5">
-          <input type="checkbox" className="accent-amber-300" checked={policy} onChange={(e) => (setPolicy(e.target.checked), reset())} />
+          <input type="checkbox" className="accent-ink" checked={policy} onChange={(e) => (setPolicy(e.target.checked), reset())} />
           Policy customer/provider/peer
         </label>
       </div>
-      <p className="text-sm text-slate-400">
+      <p className="text-sm text-muted">
         A, B, C itu provider besar yang saling peering. W customer A, Y customer C, X customer B <i>dan</i> C (dual-homed). Matiin
         policy buat lihat apa yang terjadi kalau semua AS ngiklanin semua rute: B jadi transit gratis antar peer, X jadi
         transit antara B dan C.
@@ -47,14 +47,14 @@ export function BgpSim() {
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
         <div className="space-y-3">
-          <div className="rounded-lg border border-slate-800 bg-slate-950 p-2">
+          <div className="zine-card p-2">
             <svg viewBox="-4 2 108 62" className="w-full" role="img" aria-label="Topologi AS">
               <defs>
                 <marker id="bgp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-                  <path d="M0 0 L10 5 L0 10 z" fill="#fcd34d" />
+                  <path d="M0 0 L10 5 L0 10 z" fill="#f59f00" />
                 </marker>
                 <marker id="bgp-arrow-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-                  <path d="M0 0 L10 5 L0 10 z" fill="#f43f5e" />
+                  <path d="M0 0 L10 5 L0 10 z" fill="#e11d48" />
                 </marker>
               </defs>
               {T.links.map((l) => {
@@ -67,7 +67,7 @@ export function BgpSim() {
                     y1={y1}
                     x2={x2}
                     y2={y2}
-                    stroke={l.type === 'peer' ? '#64748b' : '#475569'}
+                    stroke={l.type === 'peer' ? '#7a7262' : '#a89f8c'}
                     strokeWidth={0.5}
                     strokeDasharray={l.type === 'peer' ? '1.5 1' : undefined}
                   />
@@ -92,7 +92,7 @@ export function BgpSim() {
                     y1={y1 + dy * s + oy}
                     x2={x2 - dx * s + ox}
                     y2={y2 - dy * s + oy}
-                    stroke={isBlocked || rejected ? '#f43f5e' : '#fcd34d'}
+                    stroke={isBlocked || rejected ? '#e11d48' : '#f59f00'}
                     strokeWidth={0.7}
                     strokeDasharray={isBlocked ? '1 1' : undefined}
                     markerEnd={`url(#${isBlocked || rejected ? 'bgp-arrow-r' : 'bgp-arrow'})`}
@@ -109,14 +109,14 @@ export function BgpSim() {
                       cx={x}
                       cy={y}
                       r={4.6}
-                      fill={a === origin ? '#fcd34d' : '#0f172a'}
-                      stroke={changed ? '#fcd34d' : best ? '#38bdf8' : '#64748b'}
+                      fill={a === origin ? '#f59f00' : '#fffcf4'}
+                      stroke={changed ? '#f59f00' : best ? '#0369a1' : '#7a7262'}
                       strokeWidth={changed ? 0.9 : 0.5}
                     />
-                    <text x={x} y={y + 1.2} textAnchor="middle" fontSize={3.4} fontWeight={700} fill={a === origin ? '#020617' : '#f1f5f9'}>
+                    <text x={x} y={y + 1.2} textAnchor="middle" fontSize={3.4} fontWeight={700} fill={a === origin ? '#1c1a17' : '#1c1a17'}>
                       {a}
                     </text>
-                    <text x={x} y={y + 8} textAnchor="middle" fontSize={2.3} fill="#94a3b8">
+                    <text x={x} y={y + 8} textAnchor="middle" fontSize={2.3} fill="#5f584b">
                       {a === origin ? 'origin' : best ? best.path.join(' ') : '–'}
                     </text>
                   </g>
@@ -124,11 +124,11 @@ export function BgpSim() {
               })}
             </svg>
           </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
             <span>garis penuh: provider (atas) – customer (bawah)</span>
             <span>putus-putus: peer</span>
-            <span className="text-amber-300">→ UPDATE dikirim</span>
-            <span className="text-rose-300">⇢ ditahan policy / ditolak (loop)</span>
+            <span className="text-accent">→ UPDATE dikirim</span>
+            <span className="text-rose-800">⇢ ditahan policy / ditolak (loop)</span>
             <span>teks kecil = AS-PATH terbaik</span>
           </div>
           <Stepper index={i} count={rounds.length} onChange={setIndex} label={`Ronde ${r.round}`} caption={r.note} />
@@ -137,21 +137,21 @@ export function BgpSim() {
         <div className="min-w-0 space-y-3">
           {r.messages.length + r.blocked.length > 0 && (
             <div className="space-y-1 text-xs">
-              <h3 className="text-sm font-semibold text-slate-300">Pesan ronde ini</h3>
+              <h3 className="text-sm font-semibold text-ink-2">Pesan ronde ini</h3>
               {r.messages.map((m) => (
-                <div key={`${m.from}-${m.to}`} className={`rounded px-2 py-1 font-mono ${m.accepted ? 'bg-amber-300/10 text-amber-100' : 'bg-rose-500/10 text-rose-200'}`}>
+                <div key={`${m.from}-${m.to}`} className={`rounded px-2 py-1 font-mono ${m.accepted ? 'bg-hi-soft text-accent' : 'bg-rose-100 text-rose-800'}`}>
                   {m.from} → {m.to}: UPDATE "{m.path.join(' ')}"{m.reason ? ` · ${m.reason}` : ''}
                 </div>
               ))}
               {r.blocked.map((b) => (
-                <div key={`b-${b.from}-${b.to}`} className="rounded bg-rose-500/10 px-2 py-1 text-rose-200">
+                <div key={`b-${b.from}-${b.to}`} className="rounded bg-rose-100 px-2 py-1 text-rose-800">
                   {b.from} ⇢ {b.to} ditahan: {b.reason}
                 </div>
               ))}
             </div>
           )}
           <div className="overflow-x-auto">
-            <h3 className="mb-1 text-sm font-semibold text-slate-300">Rute ke prefix {origin} di tiap AS</h3>
+            <h3 className="mb-1 text-sm font-semibold text-ink-2">Rute ke prefix {origin} di tiap AS</h3>
             <table className="w-full border-collapse">
               <thead>
                 <tr>
@@ -167,12 +167,12 @@ export function BgpSim() {
                   const best = r.best[a]
                   const alts = r.ribIn[a].filter((x) => x !== undefined && best && x.from !== best.from)
                   return (
-                    <tr key={a} className={r.changed.includes(a) && r.round > 0 ? 'bg-amber-300/10' : ''}>
+                    <tr key={a} className={r.changed.includes(a) && r.round > 0 ? 'bg-hi-soft' : ''}>
                       <td className={`${td} font-bold`}>{a}</td>
                       <td className={td}>{best ? (best.rel === 'self' ? '(prefix sendiri)' : best.path.join(' ')) : '–'}</td>
                       <td className={td}>{best && best.rel !== 'self' ? `${best.from} (${REL_LABEL[best.rel]})` : ''}</td>
                       <td className={td}>{best && best.rel !== 'self' ? best.localPref : ''}</td>
-                      <td className={`${td} text-slate-500`}>
+                      <td className={`${td} text-faint`}>
                         {alts.map((x) => `${x.path.join(' ')} [${REL_LABEL[x.rel]}, ${x.localPref}]`).join('; ')}
                       </td>
                     </tr>
@@ -181,9 +181,9 @@ export function BgpSim() {
               </tbody>
             </table>
           </div>
-          <div className="rounded-lg border border-slate-800 p-3 text-xs leading-relaxed text-slate-400">
-            Urutan pilih rute: <b className="text-slate-300">local pref</b> paling tinggi (policy: customer 100 &gt; peer 90 &gt;
-            provider 80, soalnya customer bayar kita) → <b className="text-slate-300">AS-PATH terpendek</b> → tie-break nama
+          <div className="rounded-lg border-2 border-dashed border-ink/35 p-3 text-xs leading-relaxed text-muted">
+            Urutan pilih rute: <b className="text-ink-2">local pref</b> paling tinggi (policy: customer 100 &gt; peer 90 &gt;
+            provider 80, soalnya customer bayar kita) → <b className="text-ink-2">AS-PATH terpendek</b> → tie-break nama
             tetangga. Hot potato (NEXT-HOP terdekat di dalam AS) ga ditampilin di sini karena tiap AS digambar sebagai satu titik.
           </div>
         </div>

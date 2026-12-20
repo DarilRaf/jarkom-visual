@@ -9,8 +9,8 @@ function pathD(path: DeviceId[]) {
 }
 
 function DeviceShape({ d, active }: { d: Device; active: boolean }) {
-  const stroke = active ? '#fcd34d' : '#475569'
-  const fill = active ? 'rgba(252,211,77,0.15)' : '#0f172a'
+  const stroke = active ? '#f59f00' : '#a89f8c'
+  const fill = active ? '#fff0b3' : '#fffcf4'
   const common = { stroke, fill, strokeWidth: active ? 2.5 : 1.5 }
   let shape
   if (d.kind === 'router') shape = <circle cx={d.x} cy={d.y} r={22} {...common} />
@@ -27,10 +27,10 @@ function DeviceShape({ d, active }: { d: Device; active: boolean }) {
           ⇄
         </text>
       )}
-      <text x={d.x} y={d.y + below} textAnchor="middle" fontSize={13} fontWeight={600} fill={active ? '#fef3c7' : '#cbd5e1'}>
+      <text x={d.x} y={d.y + below} textAnchor="middle" fontSize={13} fontWeight={600} fill={active ? '#1c1a17' : '#36322b'}>
         {d.label}
       </text>
-      <text x={d.x} y={d.y + below + 15} textAnchor="middle" fontSize={11} fill="#64748b">
+      <text x={d.x} y={d.y + below + 15} textAnchor="middle" fontSize={11} fill="#7a7262">
         {d.sub}
       </text>
     </g>
@@ -40,7 +40,7 @@ function DeviceShape({ d, active }: { d: Device; active: boolean }) {
 export function JourneyScene({ stepId, scene }: { stepId: string; scene: Scene }) {
   const svg = useRef<SVGSVGElement>(null)
   const used = new Set(scene.paths.flatMap((p) => p.slice(1).map((id, i) => [p[i], id].sort().join('|'))))
-  const color = scene.plane === 'control' ? '#c084fc' : '#fcd34d'
+  const color = scene.plane === 'control' ? '#7e22ce' : '#f59f00'
   const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
   // SMIL dihitung dari awal dokumen, jadi animasi di-restart manual tiap ganti tahap
@@ -53,8 +53,8 @@ export function JourneyScene({ stepId, scene }: { stepId: string; scene: Scene }
     <svg ref={svg} viewBox="0 0 1000 340" className="h-auto w-full min-w-[640px] sm:min-w-0" role="img" aria-label={scene.caption}>
       {ZONES.map((z) => (
         <g key={z.label}>
-          <rect x={z.x} y={z.y} width={z.w} height={z.h} rx={14} fill="#0b1222" stroke="#1e293b" strokeDasharray="6 5" />
-          <text x={z.x + 12} y={z.y + 20} fontSize={12} fill="#64748b">
+          <rect x={z.x} y={z.y} width={z.w} height={z.h} rx={14} fill="#fffcf4" stroke="#d6cbb6" strokeDasharray="6 5" />
+          <text x={z.x + 12} y={z.y + 20} fontSize={12} fill="#7a7262">
             {z.label}
           </text>
         </g>
@@ -69,7 +69,7 @@ export function JourneyScene({ stepId, scene }: { stepId: string; scene: Scene }
             y1={pos.get(a)!.y}
             x2={pos.get(b)!.x}
             y2={pos.get(b)!.y}
-            stroke={on ? color : '#334155'}
+            stroke={on ? color : '#b9af9b'}
             strokeWidth={on ? 3 : 2}
             strokeDasharray={on && scene.plane === 'control' ? '8 6' : undefined}
             opacity={on ? 0.9 : 1}
@@ -83,7 +83,7 @@ export function JourneyScene({ stepId, scene }: { stepId: string; scene: Scene }
 
       {!reduceMotion &&
         scene.paths.map((p, i) => (
-          <circle key={`${stepId}-${i}`} r={8} fill={color} stroke="#0f172a" strokeWidth={2}>
+          <circle key={`${stepId}-${i}`} r={8} fill={color} stroke="#1c1a17" strokeWidth={2}>
             <animateMotion
               begin="indefinite"
               dur={`${(p.length - 1) * SEG_SECONDS + 0.6}s`}

@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react'
 import { Stepper } from '../components/Stepper'
 import { blockFor, intToIp, maskOf, vlsm, type SubnetReq } from '../sim/vlsm'
 
-const inp = 'rounded-md border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-sm text-slate-100'
-const th = 'border border-slate-700 bg-slate-800 px-2 py-1 text-left font-semibold text-slate-200'
-const td = 'border border-slate-800 px-2 py-1 font-mono text-xs'
-const COLORS = ['#38bdf8', '#fcd34d', '#4ade80', '#c084fc', '#fb923c', '#f472b6', '#2dd4bf', '#a3e635', '#f87171', '#818cf8']
+const inp = 'rounded-md border-2 border-ink bg-card px-2 py-0.5 font-mono text-sm text-ink'
+const th = 'border border-ink bg-wash px-2 py-1 text-left font-semibold text-ink'
+const td = 'border border-line px-2 py-1 font-mono text-xs'
+const COLORS = ['#9fd3ff', '#ffd43b', '#9be3b4', '#d7b8ff', '#ffb27a', '#ffb3cf', '#8fe0d6', '#d4ef8a', '#ff9a9a', '#b8c1ff']
 
 const PRESETS: { name: string; cidr: string; reqs: SubnetReq[] }[] = [
   {
@@ -52,7 +52,7 @@ function Ip({ v, base }: { v: number; base: number }) {
   while (same < 2 && a[same] === b[same]) same++
   return (
     <>
-      <span className="text-slate-500">{a.slice(0, same).join('.')}.</span>
+      <span className="text-faint">{a.slice(0, same).join('.')}.</span>
       {a.slice(same).join('.')}
     </>
   )
@@ -84,7 +84,7 @@ export function VlsmSim() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-800 bg-slate-900/40 p-3 text-sm text-slate-300">
+      <div className="flex flex-wrap items-center gap-3 zine-card p-3 text-sm text-ink-2">
         <label className="flex items-center gap-1.5">
           Blok induk <input className={`${inp} w-40`} value={cidr} onChange={(e) => (setCidr(e.target.value), setIndex(0))} />
         </label>
@@ -93,7 +93,7 @@ export function VlsmSim() {
             <button
               key={p.name}
               onClick={() => (setCidr(p.cidr), setReqs(p.reqs), setIndex(0))}
-              className="rounded-md border border-slate-700 px-2 py-1 text-xs text-slate-300 hover:border-amber-300"
+              className="zine-btn bg-card px-2 py-1 text-xs text-ink-2 hover:border-ink"
             >
               {p.name}
             </button>
@@ -103,7 +103,7 @@ export function VlsmSim() {
 
       <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-slate-300">Kebutuhan (urutan bebas)</h3>
+          <h3 className="text-sm font-semibold text-ink-2">Kebutuhan (urutan bebas)</h3>
           {reqs.map((r, k) => (
             <div key={k} className="flex items-center gap-1.5">
               <input className={`${inp} w-28`} value={r.name} onChange={(e) => (update(k, { name: e.target.value }), setIndex(0))} aria-label="Nama subnet" />
@@ -114,41 +114,41 @@ export function VlsmSim() {
                 onChange={(e) => (update(k, { hosts: Math.max(0, Math.floor(Number(e.target.value) || 0)) }), setIndex(0))}
                 aria-label="Jumlah host"
               />
-              <span className="w-12 font-mono text-xs text-slate-500">{r.hosts > 0 ? `/${blockFor(r.hosts).prefix}` : ''}</span>
-              <button className="text-slate-500 hover:text-rose-300" onClick={() => (setReqs((rs) => rs.filter((_, j) => j !== k)), setIndex(0))} aria-label="Hapus">
+              <span className="w-12 font-mono text-xs text-faint">{r.hosts > 0 ? `/${blockFor(r.hosts).prefix}` : ''}</span>
+              <button className="text-faint hover:text-rose-800" onClick={() => (setReqs((rs) => rs.filter((_, j) => j !== k)), setIndex(0))} aria-label="Hapus">
                 ✕
               </button>
             </div>
           ))}
           <button
-            className="rounded-md border border-slate-700 px-2.5 py-1 text-sm text-slate-200 hover:border-amber-300"
+            className="zine-btn bg-card px-2.5 py-1 text-sm text-ink hover:border-ink"
             onClick={() => (setReqs((rs) => [...rs, { name: `Net${rs.length + 1}`, hosts: 10 }]), setIndex(0))}
           >
             + Subnet
           </button>
-          <p className="text-xs text-slate-500">Link antar router isi 2 host (jadi /30).</p>
+          <p className="text-xs text-faint">Link antar router isi 2 host (jadi /30).</p>
         </div>
 
         <div className="min-w-0 space-y-3">
           {!res ? (
-            <p className="rounded-md border border-rose-500/50 bg-rose-950/30 p-3 text-sm text-rose-200">
+            <p className="rounded-md border-2 border-ink bg-rose-100 p-3 text-sm text-rose-800">
               Format blok induk harus a.b.c.d/x dengan x antara 8 dan 30, misal 172.16.0.0/20.
             </p>
           ) : (
             <>
               {res.problems.map((p) => (
-                <p key={p} className="text-xs text-amber-300">
+                <p key={p} className="text-xs text-accent">
                   {p}
                 </p>
               ))}
               {/* bar ruang alamat */}
               <div>
-                <div className="relative h-8 overflow-hidden rounded border border-slate-700 bg-slate-900">
+                <div className="relative h-8 overflow-hidden rounded border border-ink bg-card">
                   {shown.map((a, k) => (
                     <div
                       key={a.name + k}
                       title={`${a.name} ${intToIp(a.network)}/${a.prefix}`}
-                      className="absolute top-0 h-full border-r border-slate-950"
+                      className="absolute top-0 h-full border-r border-line"
                       style={{
                         left: `${((a.network - res.base) / res.total) * 100}%`,
                         width: `${(a.size / res.total) * 100}%`,
@@ -158,7 +158,7 @@ export function VlsmSim() {
                     />
                   ))}
                 </div>
-                <div className="mt-1 flex justify-between font-mono text-[10px] text-slate-500">
+                <div className="mt-1 flex justify-between font-mono text-[10px] text-faint">
                   <span>{intToIp(res.base)}</span>
                   <span>{intToIp(res.base + res.total - 1)}</span>
                 </div>
@@ -180,7 +180,7 @@ export function VlsmSim() {
                   </thead>
                   <tbody>
                     {shown.map((a, k) => (
-                      <tr key={a.name + k} className={a === cur ? 'bg-slate-800/70' : ''}>
+                      <tr key={a.name + k} className={a === cur ? 'bg-wash' : ''}>
                         <td className={td}>
                           <span className="mr-1.5 inline-block h-2 w-2 rounded-full" style={{ background: COLORS[k % COLORS.length] }} />
                           {a.name}
@@ -188,9 +188,9 @@ export function VlsmSim() {
                         <td className={td}>{a.hosts}</td>
                         <td className={td}>{a.size}</td>
                         <td className={td}>
-                          /{a.prefix} <span className="text-slate-500">{maskOf(a.prefix)}</span>
+                          /{a.prefix} <span className="text-faint">{maskOf(a.prefix)}</span>
                         </td>
-                        <td className={`${td} text-amber-200`}>
+                        <td className={`${td} text-accent`}>
                           <Ip v={a.network} base={res.base} />
                         </td>
                         <td className={td}>
@@ -207,9 +207,9 @@ export function VlsmSim() {
                     {i > res.allocs.length &&
                       res.failed.slice(0, i - res.allocs.length).map((f) => (
                         <tr key={'x' + f.name}>
-                          <td className={`${td} text-rose-300`}>{f.name}</td>
+                          <td className={`${td} text-rose-800`}>{f.name}</td>
                           <td className={td}>{f.hosts}</td>
-                          <td className={`${td} text-rose-300`} colSpan={6}>
+                          <td className={`${td} text-rose-800`} colSpan={6}>
                             ga muat
                           </td>
                         </tr>
@@ -218,8 +218,8 @@ export function VlsmSim() {
                 </table>
               </div>
               {i === steps - 1 && (
-                <p className="text-sm text-slate-300">
-                  Terpakai {res.used} dari {res.total} alamat, sisa <b className="text-amber-200">{res.total - res.used}</b> alamat
+                <p className="text-sm text-ink-2">
+                  Terpakai {res.used} dari {res.total} alamat, sisa <b className="text-accent">{res.total - res.used}</b> alamat
                   {res.allocs.length > 0 && (
                     <>
                       , alamat bebas berikutnya mulai {intToIp(res.allocs.at(-1)!.broadcast + 1)}

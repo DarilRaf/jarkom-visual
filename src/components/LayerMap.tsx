@@ -87,7 +87,7 @@ export function LayerMap({ selectedId, exam = 'all', query = '', showJourney = f
       position: { x: 0, y: i * (LANE_H + LANE_GAP) },
       width: LANE_W,
       height: LANE_H,
-      data: { name: l.name, hint: l.hint, index: i },
+      data: { name: l.name, hint: l.hint, index: i, bg: l.bg },
       draggable: false,
       selectable: false,
       focusable: false,
@@ -131,8 +131,8 @@ export function LayerMap({ selectedId, exam = 'all', query = '', showJourney = f
             ...handlesFor(meta, target),
             type: 'smoothstep',
             animated: true,
-            style: { stroke: '#fcd34d', strokeWidth: 2, opacity: selectedId ? 0.35 : 1 },
-            markerEnd: { type: MarkerType.ArrowClosed, color: '#fcd34d' },
+            style: { stroke: '#1c1a17', strokeWidth: 2.5, strokeDasharray: '7 5', opacity: selectedId ? 0.35 : 1 },
+            markerEnd: { type: MarkerType.ArrowClosed, color: '#1c1a17' },
           }
         }),
     [selectedId, showJourney],
@@ -154,8 +154,8 @@ export function LayerMap({ selectedId, exam = 'all', query = '', showJourney = f
         target: to.id,
         ...handlesFor(from, to),
         type: 'default',
-        style: { stroke: '#38bdf8', strokeWidth: 1.5, strokeDasharray: dashed ? '5 4' : undefined },
-        markerEnd: dashed ? undefined : { type: MarkerType.ArrowClosed, color: '#38bdf8' },
+        style: { stroke: '#0369a1', strokeWidth: 1.5, strokeDasharray: dashed ? '5 4' : undefined },
+        markerEnd: dashed ? undefined : { type: MarkerType.ArrowClosed, color: '#0369a1' },
       })
     }
     const get = (id?: string) => (id ? nodeById.get(id)?.meta : undefined)
@@ -189,7 +189,7 @@ export function LayerMap({ selectedId, exam = 'all', query = '', showJourney = f
       }}
       onPaneClick={() => selectedId && navigate('/layers')}
     >
-      <Background variant={BackgroundVariant.Dots} gap={24} color="#1e293b" />
+      <Background variant={BackgroundVariant.Dots} gap={24} color="#c9bea8" />
       <Controls showInteractive={false} />
       <FocusOnSelect selectedId={selectedId} />
     </ReactFlow>

@@ -8,9 +8,9 @@ import { GRAPH_PRESETS } from '../sim/presets'
 
 type Mode = 'dijkstra' | 'dv'
 
-const sel = 'rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-sm text-slate-100'
-const th = 'border border-slate-700 bg-slate-800 px-2 py-1 text-left font-semibold text-slate-200'
-const td = 'border border-slate-800 px-2 py-1 font-mono text-sm'
+const sel = 'rounded-md border-2 border-ink bg-card px-2 py-0.5 text-sm text-ink'
+const th = 'border border-ink bg-wash px-2 py-1 text-left font-semibold text-ink'
+const td = 'border border-line px-2 py-1 font-mono text-sm'
 
 const sameEdge = (a: string, b: string, x: string, y: string) => (a === x && b === y) || (a === y && b === x)
 
@@ -93,7 +93,7 @@ export function DijkstraDvSim() {
   return (
     <div className="space-y-4">
       {/* kontrol */}
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-800 bg-slate-900/40 p-3 text-sm">
+      <div className="flex flex-wrap items-center gap-3 zine-card p-3 text-sm">
         <div className="flex gap-1" role="tablist">
           {(['dijkstra', 'dv'] as Mode[]).map((m) => (
             <button
@@ -104,13 +104,13 @@ export function DijkstraDvSim() {
                 setMode(m)
                 reset()
               }}
-              className={`rounded-md px-3 py-1 font-semibold ${mode === m ? 'bg-amber-300 text-slate-950' : 'text-slate-300 hover:bg-slate-800'}`}
+              className={`rounded-md border-2 px-3 py-0.5 font-bold ${mode === m ? 'border-ink bg-hi text-ink shadow-[2px_2px_0_0_var(--color-ink)]' : 'border-transparent text-ink-2 hover:border-ink hover:bg-card'}`}
             >
               {m === 'dijkstra' ? 'Dijkstra (Link State)' : 'Distance Vector'}
             </button>
           ))}
         </div>
-        <label className="flex items-center gap-1.5 text-slate-300">
+        <label className="flex items-center gap-1.5 text-ink-2">
           Graf
           <select className={sel} value={presetId} onChange={(e) => loadPreset(e.target.value)}>
             {GRAPH_PRESETS.map((p) => (
@@ -121,7 +121,7 @@ export function DijkstraDvSim() {
           </select>
         </label>
         {mode === 'dijkstra' ? (
-          <label className="flex items-center gap-1.5 text-slate-300">
+          <label className="flex items-center gap-1.5 text-ink-2">
             Source
             <select
               className={sel}
@@ -138,7 +138,7 @@ export function DijkstraDvSim() {
           </label>
         ) : (
           <>
-            <label className="flex items-center gap-1.5 text-slate-300">
+            <label className="flex items-center gap-1.5 text-ink-2">
               Fokus node
               <select className={sel} value={focus} onChange={(e) => setFocus(e.target.value)}>
                 {nodes.map((n) => (
@@ -146,7 +146,7 @@ export function DijkstraDvSim() {
                 ))}
               </select>
             </label>
-            <label className="flex items-center gap-1.5 text-slate-300">
+            <label className="flex items-center gap-1.5 text-ink-2">
               Skenario
               <select
                 className={sel}
@@ -161,7 +161,7 @@ export function DijkstraDvSim() {
               </select>
             </label>
             {scenario === 'ubah' && (
-              <span className="flex items-center gap-1.5 text-slate-300">
+              <span className="flex items-center gap-1.5 text-ink-2">
                 <select
                   className={sel}
                   value={`${change.a}-${change.b}`}
@@ -191,10 +191,10 @@ export function DijkstraDvSim() {
                 />
               </span>
             )}
-            <label className="flex items-center gap-1.5 text-slate-300">
+            <label className="flex items-center gap-1.5 text-ink-2">
               <input
                 type="checkbox"
-                className="accent-amber-300"
+                className="accent-ink"
                 checked={poisoned}
                 onChange={(e) => {
                   setPoisoned(e.target.checked)
@@ -206,11 +206,11 @@ export function DijkstraDvSim() {
           </>
         )}
       </div>
-      <p className="text-sm text-slate-400">{preset.hint}</p>
+      <p className="text-sm text-muted">{preset.hint}</p>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="space-y-3">
-          <div className="rounded-lg border border-slate-800 bg-slate-950 p-2">
+          <div className="zine-card p-2">
             <GraphView
               graph={shownGraph}
               pos={preset.pos}
@@ -258,18 +258,18 @@ function Legend({ mode }: { mode: Mode }) {
     </span>
   )
   return (
-    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
+    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
       {mode === 'dijkstra' ? (
         <>
-          {item('#fcd34d', 'pohon jalur termurah (p)')}
-          {item('#38bdf8', 'dicek dari node terpilih: update')}
-          {item('#38bdf8', 'dicek, ga update', true)}
+          {item('#f59f00', 'pohon jalur termurah (p)')}
+          {item('#0369a1', 'dicek dari node terpilih: update')}
+          {item('#0369a1', 'dicek, ga update', true)}
           <span>Klik node buat ganti source.</span>
         </>
       ) : (
         <>
-          {item('#fcd34d', 'link next hop node fokus')}
-          {item('#f43f5e', 'link yang biayanya berubah')}
+          {item('#f59f00', 'link next hop node fokus')}
+          {item('#e11d48', 'link yang biayanya berubah')}
           <span>Klik node buat ganti fokus.</span>
         </>
       )}
@@ -279,8 +279,8 @@ function Legend({ mode }: { mode: Mode }) {
 
 function CostEditor({ graph, onChange }: { graph: Graph; onChange: (g: Graph) => void }) {
   return (
-    <details className="rounded-lg border border-slate-800 p-3 text-sm text-slate-300">
-      <summary className="cursor-pointer text-slate-200">Ubah biaya link</summary>
+    <details className="rounded-lg border-2 border-dashed border-ink/35 p-3 text-sm text-ink-2">
+      <summary className="cursor-pointer text-ink">Ubah biaya link</summary>
       <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
         {graph.edges.map((e) => (
           <label key={`${e.a}-${e.b}`} className="flex items-center gap-1.5">
@@ -333,9 +333,9 @@ function DijkstraTable({
           </thead>
           <tbody>
             {rows.map((f, r) => (
-              <tr key={f.step} className={r === index ? 'bg-slate-800/60' : ''}>
+              <tr key={f.step} className={r === index ? 'bg-wash' : ''}>
                 <td className={td}>{f.step}</td>
-                <td className={`${td} text-amber-200`}>{f.nPrime.join('')}</td>
+                <td className={`${td} text-accent`}>{f.nPrime.join('')}</td>
                 {dests.map((v) => {
                   const c = f.table[v]
                   const settledBefore = rows[r - 1]?.nPrime.includes(v)
@@ -345,12 +345,12 @@ function DijkstraTable({
                       key={v}
                       className={`${td} ${
                         v === f.picked
-                          ? 'bg-amber-300/20 font-bold text-amber-200'
+                          ? 'bg-hi-soft font-bold text-accent'
                           : upd
-                            ? 'text-sky-300'
+                            ? 'text-sky-800'
                             : settledBefore
-                              ? 'text-slate-600'
-                              : 'text-slate-200'
+                              ? 'text-faint'
+                              : 'text-ink'
                       }`}
                     >
                       {fmt(c.d)},{c.p ?? '–'}
@@ -362,13 +362,13 @@ function DijkstraTable({
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-faint">
         Aturan: D(v) cuma diganti kalau hasil baru <b>lebih kecil</b> (sama = p tetap). Kalau seri, pilih huruf alfabet duluan.
         Kuning = node yang masuk N' di step itu, biru = baru di-update, abu = udah di N'.
       </p>
       {done && (
         <div className="overflow-x-auto">
-          <h3 className="mb-1 text-sm font-semibold text-slate-300">Forwarding table di {source}</h3>
+          <h3 className="mb-1 text-sm font-semibold text-ink-2">Forwarding table di {source}</h3>
           <table className="border-collapse text-sm">
             <thead>
               <tr>
@@ -382,7 +382,7 @@ function DijkstraTable({
                 <tr key={d}>
                   <td className={td}>{d}</td>
                   <td className={td}>{link}</td>
-                  <td className={`${td} text-slate-400`}>{result.paths[d].join(' → ')}</td>
+                  <td className={`${td} text-muted`}>{result.paths[d].join(' → ')}</td>
                 </tr>
               ))}
             </tbody>
@@ -419,8 +419,8 @@ function DvTables({
   return (
     <div className="space-y-4">
       <div className="overflow-x-auto">
-        <h3 className="mb-1 text-sm font-semibold text-slate-300">
-          Tabel distance vector di node <span className="text-sky-300">{focus}</span> (t = {f.t})
+        <h3 className="mb-1 text-sm font-semibold text-ink-2">
+          Tabel distance vector di node <span className="text-sky-800">{focus}</span> (t = {f.t})
         </h3>
         <table className="w-full border-collapse text-sm">
           <thead>
@@ -434,17 +434,17 @@ function DvTables({
             </tr>
           </thead>
           <tbody>
-            <tr className="bg-sky-500/10">
-              <td className={`${td} font-bold text-sky-300`}>{focus}</td>
+            <tr className="bg-sky-100">
+              <td className={`${td} font-bold text-sky-800`}>{focus}</td>
               {nodes.map((y) => {
                 const c = f.vectors[focus][y]
                 return (
                   <td
                     key={y}
                     onClick={() => setCellDest(y === dest ? undefined : y)}
-                    className={`${td} cursor-pointer ${changed.has(`${focus}:${y}`) ? 'font-bold text-amber-200' : 'text-slate-100'} ${
-                      y === dest ? 'outline outline-1 outline-sky-400' : ''
-                    } hover:bg-slate-800`}
+                    className={`${td} cursor-pointer ${changed.has(`${focus}:${y}`) ? 'font-bold text-accent' : 'text-ink'} ${
+                      y === dest ? 'outline outline-1 outline-sky-600' : ''
+                    } hover:bg-wash`}
                   >
                     {fmt(c.d)}
                     {c.via ? `,${c.via}` : ''}
@@ -454,9 +454,9 @@ function DvTables({
             </tr>
             {nbrs.map((v) => (
               <tr key={v}>
-                <td className={`${td} text-slate-300`}>{v}</td>
+                <td className={`${td} text-ink-2`}>{v}</td>
                 {nodes.map((y) => (
-                  <td key={y} className={`${td} text-slate-400`}>
+                  <td key={y} className={`${td} text-muted`}>
                     {received ? fmt(received[v][y].d) : y === v ? '0' : '∞'}
                   </td>
                 ))}
@@ -464,7 +464,7 @@ function DvTables({
             ))}
           </tbody>
         </table>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-faint">
           Baris {focus} = hasil hitungan {focus} di t = {f.t} (format biaya,next-hop). Baris tetangga = DV yang diterima{' '}
           {focus} dari mereka {f.t === 0 ? '(belum ada di t = 0, jadi ∞)' : `(hasil t = ${f.t - 1})`}. Klik sel baris {focus} buat lihat hitungannya.
         </p>
@@ -472,7 +472,7 @@ function DvTables({
       </div>
 
       <div className="overflow-x-auto">
-        <h3 className="mb-1 text-sm font-semibold text-slate-300">DV semua node (t = {f.t})</h3>
+        <h3 className="mb-1 text-sm font-semibold text-ink-2">DV semua node (t = {f.t})</h3>
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr>
@@ -486,12 +486,12 @@ function DvTables({
           </thead>
           <tbody>
             {nodes.map((x) => (
-              <tr key={x} className={x === focus ? 'bg-sky-500/10' : ''}>
+              <tr key={x} className={x === focus ? 'bg-sky-100' : ''}>
                 <td className={`${td} font-bold`}>{x}</td>
                 {nodes.map((y) => {
                   const c = f.vectors[x][y]
                   return (
-                    <td key={y} className={`${td} ${changed.has(`${x}:${y}`) ? 'font-bold text-amber-200' : 'text-slate-300'}`}>
+                    <td key={y} className={`${td} ${changed.has(`${x}:${y}`) ? 'font-bold text-accent' : 'text-ink-2'}`}>
                       {fmt(c.d)}
                       {c.via ? `,${c.via}` : ''}
                     </td>
@@ -501,7 +501,7 @@ function DvTables({
             ))}
           </tbody>
         </table>
-        <p className="mt-1 text-xs text-slate-500">Kuning = berubah dibanding iterasi sebelumnya.</p>
+        <p className="mt-1 text-xs text-faint">Kuning = berubah dibanding iterasi sebelumnya.</p>
       </div>
     </div>
   )
@@ -523,7 +523,7 @@ function Computation({
   if (f.t === 0) {
     const c = linkCost(graph, focus, dest)
     return (
-      <p className="mt-2 rounded-md border border-sky-900 bg-sky-950/40 p-2 font-mono text-sm text-sky-100">
+      <p className="mt-2 rounded-md border-2 border-ink bg-sky-100 p-2 font-mono text-sm text-sky-800">
         t = 0: D<sub>{focus}</sub>({dest}) = {c === undefined ? `∞ (bukan tetangga)` : `c(${focus},${dest}) = ${c}`}
       </p>
     )
@@ -535,10 +535,10 @@ function Computation({
   })
   const best = f.vectors[focus][dest]
   return (
-    <div className="mt-2 rounded-md border border-sky-900 bg-sky-950/40 p-2 font-mono text-sm text-sky-100">
+    <div className="mt-2 rounded-md border-2 border-ink bg-sky-100 p-2 font-mono text-sm text-sky-800">
       D<sub>{focus}</sub>({dest}) = min {'{'}{' '}
       {terms.map((t, k) => (
-        <span key={t.v} className={t.v === best.via ? 'font-bold text-amber-200' : ''}>
+        <span key={t.v} className={t.v === best.via ? 'font-bold text-accent' : ''}>
           c({focus},{t.v}) + D<sub>{t.v}</sub>({dest}) = {t.c} + {fmt(t.d)} = {fmt(t.sum)}
           {k < terms.length - 1 ? ' ; ' : ' '}
         </span>
