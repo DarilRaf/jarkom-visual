@@ -1,6 +1,9 @@
 import type { ComponentType } from 'react'
+import { BgpSim } from './BgpSim'
+import { CrcSim } from './CrcSim'
 import { DijkstraDvSim } from './DijkstraDvSim'
 import { HopByHopSim } from './HopByHopSim'
+import { MultiSwitchSim } from './MultiSwitchSim'
 
 export interface SimEntry {
   id: string
@@ -30,12 +33,24 @@ export const SIMS: SimEntry[] = [
   {
     id: 'multi-switch',
     title: 'Multi-switch self-learning + ARP',
-    summary: 'Flood vs forward di beberapa switch, isi switch table dan ARP table.',
+    summary: 'Ikuti frame lewat 4 switch: learn, flood, forward, filter. Bisa didahului ARP request/reply biar kelihatan ARP table ikut keisi.',
     weeks: ['W10'],
-    Component: null,
+    Component: MultiSwitchSim,
   },
-  { id: 'crc', title: 'CRC (pembagian XOR)', summary: 'Hitung R dari D dan G langkah demi langkah.', weeks: ['W10'], Component: null },
-  { id: 'bgp-policy', title: 'BGP policy', summary: 'Siapa ngiklanin rute ke siapa, dan rute mana yang dipilih.', weeks: ['W08'], Component: null },
+  {
+    id: 'crc',
+    title: 'CRC (pembagian XOR)',
+    summary: 'Pembagian panjang XOR ala kertas buat hitung R, lalu cek di penerima. Klik bit buat bikin error dan lihat ketahuan atau lolos.',
+    weeks: ['W10'],
+    Component: CrcSim,
+  },
+  {
+    id: 'bgp-policy',
+    title: 'BGP policy',
+    summary: 'Iklan UPDATE ronde demi ronde antar AS. Nyalain/matiin policy customer-provider-peer buat lihat kenapa provider ga mau jadi transit gratis.',
+    weeks: ['W08'],
+    Component: BgpSim,
+  },
   { id: 'rsa', title: 'RSA & notasi kripto', summary: 'Bikin kunci, enkripsi, dekripsi, dan tanda tangan pakai angka kecil.', weeks: ['W12'], Component: null },
 ]
 

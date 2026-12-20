@@ -17,7 +17,7 @@ const doors = [
   {
     to: '/lab',
     title: 'Lab Simulator',
-    body: 'Dijkstra vs Distance Vector dan hop-by-hop IP/MAC/NAT udah bisa dicoba. Menyusul: multi-switch + ARP, CRC, BGP policy, RSA.',
+    body: 'Dijkstra vs Distance Vector, hop-by-hop IP/MAC/NAT, multi-switch + ARP, CRC, dan BGP policy udah bisa dicoba. Menyusul: RSA.',
     ready: true,
   },
 ]

@@ -30,9 +30,13 @@ export function Stepper({ index, count, onChange, label, caption, speed = 1200 }
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement
       if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') return
-      if (e.key === 'ArrowRight') onChange(Math.min(count - 1, cur.current + 1))
-      else if (e.key === 'ArrowLeft') onChange(Math.max(0, cur.current - 1))
+      let next: number
+      if (e.key === 'ArrowRight') next = Math.min(count - 1, cur.current + 1)
+      else if (e.key === 'ArrowLeft') next = Math.max(0, cur.current - 1)
       else return
+      // update ref langsung biar tekan cepat beberapa kali tetap maju sesuai jumlah tekanan
+      cur.current = next
+      onChange(next)
       e.preventDefault()
     }
     window.addEventListener('keydown', onKey)
